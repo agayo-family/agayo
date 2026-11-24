@@ -33,9 +33,6 @@ function configurePreview(env = process.env) {
   env.DATABASE_URL = env.AGAYO_PREVIEW_DATABASE_URL;
   env.AUTH_SECRET = env.AGAYO_PREVIEW_AUTH_SECRET;
   env.AGAYO_OWNER_EMAIL = disposableOwner;
-  // Rollback rehearsal in this temporary Preview-only commit.
-  env.NEXT_PUBLIC_AGAYO_SEASON = '0';
-  env.AGAYO_SEASON_EVENT_EDITOR = '0';
   env.PAYMENTS_ENABLED = '0';
   env.YOOKASSA_RECEIPT_REQUIRED = '0';
   env.NEXT_PUBLIC_SITE_URL = 'https://' + env.VERCEL_URL;
