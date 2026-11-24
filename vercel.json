@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "staging-agayo-loading-2027": false
+    }
+  },
+  "buildCommand": "node scripts/build-agayo-preview.cjs"
+}
