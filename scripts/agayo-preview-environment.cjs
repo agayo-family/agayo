@@ -30,6 +30,10 @@ function configurePreview(env = process.env) {
   }
   if (!env.VERCEL_URL?.endsWith('.vercel.app')) throw new Error('A dedicated Preview deployment URL is required.');
   for (const key of providerKeys) delete env[key];
+  // Marketplace integrations can expose prefixed Blob credentials as well.
+  for (const key of Object.keys(env)) {
+    if (key.endsWith('_BLOB_READ_WRITE_TOKEN')) delete env[key];
+  }
   env.DATABASE_URL = env.AGAYO_PREVIEW_DATABASE_URL;
   env.AUTH_SECRET = env.AGAYO_PREVIEW_AUTH_SECRET;
   env.AGAYO_OWNER_EMAIL = disposableOwner;
