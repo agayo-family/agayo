@@ -125,6 +125,7 @@ test('provider failure is a retryable API response and initial gallery keeps loc
   let props;
   const local = { photos: [{ id: 'local-photo', eventSlug: 'fixture', src: 'https://fixture.example.test/local.jpg', eventTitle: 'Fixture', caption: '' }], total: 1 };
   const { default: GalleryPage } = await loadTsx('../app/gallery/page.tsx', {
+    '@/components/seasonal/SeasonalCopy': await loadTsx('../components/seasonal/SeasonalCopy.tsx'),
     'next/link': ({ children, href }) => createElement('a', { href }, children),
     '@/components/SiteHeader': () => null,
     '@/components/GalleryExperience': value => { props = value; return null; },

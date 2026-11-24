@@ -17,6 +17,7 @@ function eventFromRow(row: any, tickets: any[], program: any[], reservedByCatego
   const eventSlug = String(row.slug);
 
   return {
+    id: String(row.id),
     slug: eventSlug,
     title: String(row.title),
     dateLabel: fmtDate(start),

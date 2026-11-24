@@ -11,6 +11,8 @@ import { isHalloweenEvent } from "@/lib/event-presentation";
 import { getEventCatalogBadge } from "@/lib/events";
 import { getEventServer } from "@/lib/server/events";
 import { canAccessEvent, getCurrentAdminAccess, hasPermission } from "@/lib/server/admin";
+import { staticSeason } from '@/lib/seasonal/config';
+import { isSelectedSeasonalEvent } from '@/lib/server/seasonal-event';
 
 export const dynamic = "force-dynamic";
 
@@ -26,14 +28,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 
-export default async function EventPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ preview?: string }> }) {
+export default async function EventPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ preview?: string; season?: string }> }) {
   const { slug } = await params;
   const query = await searchParams;
   const event = await getEventServer(slug);
   if (!event) notFound();
 
+  const wantsSeasonalPreview = query.preview === 'admin' && query.season === '2027';
   let adminPreview = false;
-  if (event.status !== "published" && query.preview === "admin") {
+  if ((event.status !== 'published' || wantsSeasonalPreview) && query.preview === 'admin') {
     const access = await getCurrentAdminAccess();
     adminPreview = Boolean(access && hasPermission(access, "manage_events") && canAccessEvent(access, event.slug));
   }
@@ -46,19 +49,25 @@ export default async function EventPage({ params, searchParams }: { params: Prom
   const soldOut = salesOpen && event.tickets.length > 0 && !hasAvailableTickets;
   const isNight = event.slug === "agayo-night";
   const halloween = isHalloweenEvent(event);
+  if (wantsSeasonalPreview && (!adminPreview || halloween || process.env.AGAYO_SEASON_EVENT_EDITOR !== '1')) notFound();
+  const selected = !halloween && Boolean(staticSeason(query)) && await isSelectedSeasonalEvent(event.id);
+  const seasonalPreview = wantsSeasonalPreview && adminPreview;
   const theme = event.ticketTheme ?? { primary: "#111111", secondary: "#4b0f19", accent: "#c21f39" };
   const eventStyle = { "--event-primary": theme.primary, "--event-secondary": theme.secondary, "--event-accent": theme.accent } as CSSProperties;
   const eventHeroImage = event.posterImage ?? event.heroImage;
 
   return (
-    <>{halloween && !adminPreview && <HalloweenExperience key={event.slug} slug={event.slug} />}<main id="main-content" className={`event-page-v2 ${event.ticketTheme ? "event-page-themed" : ""} ${halloween ? 'halloween-event-page' : ''}`} style={eventStyle}>
+    <>{halloween && !adminPreview && <HalloweenExperience key={event.slug} slug={event.slug} />}<main id="main-content" className={`event-page-v2 ${event.ticketTheme ? "event-page-themed" : ""} ${halloween ? 'halloween-event-page' : ''}`} style={eventStyle}
+      data-season-view="event" data-season={selected || seasonalPreview ? 'frozen' : undefined} data-season-selected={selected || undefined}
+      data-season-halloween={halloween || undefined} data-season-preview={seasonalPreview || undefined}>
       <div className="event-header-shell"><SiteHeader /></div>
-      {adminPreview ? <div className="event-admin-preview-banner">ПРЕДПРОСМОТР · ЭТА СТРАНИЦА ЕЩЁ НЕ ОПУБЛИКОВАНА ДЛЯ ГОСТЕЙ</div> : null}
+      {adminPreview ? <div className="event-admin-preview-banner">{seasonalPreview ? 'СЕЗОННЫЙ ПРЕДПРОСМОТР · LOADING... 2027' : 'ПРЕДПРОСМОТР · ЭТА СТРАНИЦА ЕЩЁ НЕ ОПУБЛИКОВАНА ДЛЯ ГОСТЕЙ'}</div> : null}
       <section className="event-v2-hero">
         <Image src={eventHeroImage} alt={`Афиша ${event.title}`} fill priority sizes="100vw" className="event-v2-hero-image" />
         <div className="event-v2-hero-overlay" />
         {halloween && <HalloweenArt />}
         <div className="event-v2-hero-content">
+          <span className="s27-caption">Loading... 2027</span>
           <div className="event-v2-kicker">{event.dateLabel} · {event.city.toUpperCase()} · {event.ageLabel}</div>
           <h1>{event.title}</h1>
           <div className="event-v2-hero-bottom"><p>{event.timeLabel} · {event.alcoholFree ? "Alcohol Free" : ""}</p><Link href="#event-info" className="circle-link" aria-label="К информации">↓</Link></div>

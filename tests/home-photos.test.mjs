@@ -53,11 +53,13 @@ const link = ({ children, prefetch: _prefetch, ...props }) => createElement('a',
 const image = ({ fill: _fill, priority: _priority, ...props }) => createElement('img', props);
 const { default: HomePhotos } = await loadTsx('../components/HomePhotos.tsx', { 'next/image': image, 'next/link': link });
 const loadHome = getHomePhotos => loadTsx('../app/(landing)/page.tsx', {
+  '@/components/seasonal/SeasonalCopy': SeasonalCopy,
   'next/image': image, 'next/link': link, '@/components/SiteHeader': () => null,
   '@/components/UpcomingAgenda': () => createElement('section', { id: 'upcoming-events' }, 'Афиша'),
   '@/components/HomePhotos': HomePhotos, '@/lib/events': { partitionEvents: () => ({ upcoming: [] }) },
   '@/lib/server/public-content': { getPublicCatalog: async () => [], getHomePhotos }, './landing.css': {},
 });
+const { default: SeasonalCopy } = await loadTsx('../components/seasonal/SeasonalCopy.tsx');
 
 test('home places accessible, lazy photo links after the agenda and keeps its empty state usable', async () => {
   const { default: Home } = await loadHome(async () => [photo('one', 'evening / 1'), { ...photo('two'), caption: 'Друзья на AGAYO' }]);

@@ -75,6 +75,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     const body = await request.json();
     const wantsPublished = body.status === "published";
     const actor = await requireAdminPermission(wantsPublished ? "publish_events" : "manage_events", String(current.slug));
+    const seasonal = body.seasonalSelection === undefined ? null : await import('@/lib/server/seasonal-event');
+    const seasonalChange = seasonal?.parseSeasonalChange(request, body.seasonalSelection, actor);
     if (current.deleted_at) return NextResponse.json({ error: "Удалённое мероприятие нельзя изменить или снова опубликовать." }, { status: 410 });
     const title = String(body.title || "").trim();
     if (title.length < 2) return NextResponse.json({ error: "Укажи название мероприятия" }, { status: 400 });
@@ -152,6 +154,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
         if (!titleText) continue;
         await tx`INSERT INTO event_program_items(event_id,time_label,title,sort_order) VALUES(${id},${label},${titleText},${i})`;
       }
+      if (seasonal && seasonalChange) await seasonal.applySeasonalSelection(tx, id, actor, seasonalChange);
       await tx`INSERT INTO admin_audit_log(actor_user_id,action,target_type,target_id,details)
         VALUES(${actor.userId},'event.update','event',${id},${JSON.stringify({ slug: current.slug, title, salesState, status: body.status })}::text::jsonb)`;
     });

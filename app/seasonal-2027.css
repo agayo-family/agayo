@@ -1,0 +1,129 @@
+/* Frozen Future. Product styles are scoped to approved pages. */
+[data-season="frozen"] { --s27-bg:#090c14;--s27-surface:#151f30;--s27-text:#f4f8fc;--s27-muted:#bdd5e5;--s27-accent:#b7d8ea;--s27-ink:#091321;--s27-border:#557892;--s27-focus:#fce997; background:var(--s27-bg)!important;color:var(--s27-text)!important;min-height:100svh;--paper:var(--s27-text);--muted:var(--s27-muted);--line:var(--s27-border); }
+[data-season="frozen"] :is(.site-header,.inner-header) {mix-blend-mode:normal;background:#090c14ed;color:var(--s27-text);border-bottom:1px solid #55789266;}
+[data-season="frozen"] :where(h1,h2,h3,h4,strong,label,a,p,span,small) { color:inherit; }
+[data-season="frozen"] :where(.section-label,.landing-hero-meta,.gallery-hero-copy,.profile-id-note,.checkout-panel small,.checkout-ticket-option small) {color:var(--s27-muted)!important;}
+[data-season="frozen"] :where(.landing-team,.landing-final,.landing-upcoming,.gallery-memory-cta,.gallery-hero-v2,.profile-identity,.profile-section,.checkout-panel,.checkout-summary,.checkout-success-shell,.digital-ticket,.event-v2-program,.event-v2-map,.event-v2-final,.ticket-card) { background:var(--s27-surface)!important;border-color:var(--s27-border)!important;color:var(--s27-text)!important; }
+[data-season="frozen"] :where(.button-link-accent,.ticket-select,.checkout-pay-button,.profile-save,.gallery-filter-button.is-active) {background:var(--s27-accent)!important;border-color:var(--s27-accent)!important;color:var(--s27-ink)!important;}
+[data-season="frozen"] :where(.button-link-accent,.ticket-select,.checkout-pay-button) * {color:var(--s27-ink)!important;}
+[data-season="frozen"] :where(.button-link-accent,.ticket-select,.checkout-pay-button):hover {background:#d7efff!important;color:#091321!important;}
+[data-season="frozen"] :where(input:not([type=checkbox]):not([type=radio]),select,textarea,.checkout-ticket-option) {background:#101a29!important;color:var(--s27-text)!important;border-color:var(--s27-border)!important;}
+[data-season="frozen"] :where(input,textarea)::placeholder {color:#bdd5e5!important;opacity:1;}
+[data-season="frozen"] :where(a,button,input,select,textarea):focus-visible,.s27-discovery button:focus-visible,.s27-replay:focus-visible,.s27-skip:focus-visible {outline:3px solid #fce997!important;outline-offset:4px;}
+[data-season="frozen"] .checkout-ticket-option.is-selected {border:2px solid #b7d8ea!important;box-shadow:inset 0 0 0 1px #b7d8ea;}
+[data-season="frozen"] :where(button:disabled,[aria-disabled=true]) {opacity:.65;}
+[data-season="frozen"] :where(.checkout-error,.profile-error,[role=alert]) {color:#ffd4d8!important;background:#361e2b!important;}
+[data-season="frozen"] :where(.checkout-promo-message,.profile-success) {color:#d3f3e4!important;}
+[data-season="frozen"] :where(.checkout-progress,.checkout-progress .is-active,.checkout-total,.profile-kicker,.digital-ticket-topline,.ticket-data-grid,.digital-ticket-footer) {color:var(--s27-text)!important;border-color:var(--s27-border)!important;}
+[data-season="frozen"] .digital-ticket {--ticket-primary:#151f30!important;--ticket-secondary:#405e7c!important;--ticket-accent:#b7d8ea!important;box-shadow:0 0 0 1px #557892;}
+[data-season="frozen"] .digital-ticket-art {opacity:.18;}
+/* The rendered QR keeps the original payload and image. A white surround adds scanning clearance. */
+[data-season="frozen"] .ticket-qr-wrap {isolation:isolate;z-index:2;}
+[data-season="frozen"] .ticket-qr-wrap:not(.is-disabled) .live-ticket-qr {filter:grayscale(1) contrast(1.39);border:clamp(18px,6vw,42px) solid white;border-radius:0;background:white;}
+[data-season="frozen"] .ticket-qr-wrap p {color:var(--s27-muted);}
+[data-season="frozen"] :where(.event-v2-tickets,.event-v2-hero-overlay) {background:#090c14d9!important;}
+[data-season="frozen"] .landing-hero {background:#090c14;isolation:isolate;}
+[data-season="frozen"] .landing-hero::before {content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 45%,#405e7c66,transparent 66%),repeating-linear-gradient(90deg,transparent 0,transparent calc(10% - 1px),#b7d8ea0c 10%);pointer-events:none;}
+[data-season="frozen"] .landing-hero-copy {text-align:center;width:min(100%,1100px);margin:auto;padding-inline:20px;}
+[data-season="frozen"] .landing-kicker {justify-content:center;}
+[data-season="frozen"] .landing-actions {justify-content:center;}
+[data-season="frozen"] .landing-hero h1 {font-size:clamp(30px,5.6vw,80px);line-height:1.03;letter-spacing:-.055em;text-wrap:balance;max-width:1050px;margin-inline:auto;}
+[data-season="frozen"] .landing-hero h1 span {color:#b7d8ea;}
+[data-season="frozen"] .landing-hero-backdrop {opacity:.2;}
+.s27-home-year {display:block;font-size:clamp(68px,15vw,195px);letter-spacing:-.085em;line-height:.92;margin:10px 0 18px;font-weight:800;color:#d7efff;}
+.s27-exact-phrase {font-size:clamp(14px,1.35vw,18px);line-height:1.55;max-width:620px;margin:20px auto;text-transform:none;letter-spacing:0;}
+.s27-footer-experience {padding:36px clamp(18px,6vw,90px);position:relative;z-index:1;background:transparent;color:inherit;}
+.s27-discovery {max-width:500px;margin:0 auto;text-align:center;position:relative;}
+.s27-character-row {display:flex;justify-content:center;flex-wrap:wrap;gap:12px;}
+.s27-character-row button {width:56px;height:64px;background:transparent;border:1px solid currentColor;border-radius:4px;padding:5px;color:inherit;cursor:pointer;}
+.s27-character-row button:hover {background:#405e7c55;}
+.s27-character-row svg {width:100%;height:100%;}
+.s27-character-reply {display:flex;align-items:center;gap:12px;border:1px solid #557892;padding:12px;margin-top:14px;background:#151f30;color:#f4f8fc;text-align:left;}
+.s27-character-reply svg {width:50px;flex-shrink:0;}
+.s27-character-reply p {font-size:16px;line-height:1.5;margin:0;}
+.s27-character-reply button {margin-left:auto;width:44px;height:44px;border:0;background:transparent;color:#f4f8fc;font-size:24px;cursor:pointer;}
+.s27-replay {display:block;margin:24px auto 0;background:transparent;border:1px solid currentColor;color:inherit;padding:12px 18px;min-height:44px;cursor:pointer;}
+.s27-sr {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+.s27-intro {position:fixed;inset:0;z-index:950;background:#090c14;color:#f4f8fc;display:grid;place-items:center;}
+.s27-skip {position:absolute;right:24px;top:24px;border:1px solid #557892;background:#151f30;color:#f4f8fc;padding:12px 20px;cursor:pointer;}
+.s27-intro-copy {width:min(460px,76vw);text-align:center;}
+.s27-intro-copy>p {font-size:clamp(32px,7vw,62px);letter-spacing:-.05em;margin:0 0 36px;}
+.s27-intro-year {height:1.2em;font-size:clamp(68px,14vw,128px);margin:20px 0;line-height:1;}
+.s27-intro-copy>small {font-size:16px;color:#bdd5e5;}
+.s27-intro-copy>span {display:block;margin-top:12px;text-align:right;color:#bdd5e5;font-size:13px;}
+.s27-progress {height:2px;background:#405e7c;}
+.s27-progress i {display:block;height:2px;background:#b7d8ea;transform-origin:left;}
+.s27-scene {position:fixed;inset:0;pointer-events:none;z-index:110;overflow:hidden;}
+.s27-globe {position:absolute;top:50%;left:50%;width:clamp(150px,21vw,240px);transform:translate(-50%,-50%);animation:s27-fall 1.1s cubic-bezier(.42,0,.95,.8) both;}
+.s27-globe>svg:first-child {width:100%;filter:drop-shadow(0 0 22px #b7d8ea44);}
+.s27-crack {position:absolute;inset:0;width:100%;height:auto;stroke:#f4f8fc;stroke-width:2;fill:none;opacity:0;animation:s27-crack .28s .8s steps(3,end) both;}
+.s27-fragments {position:absolute;top:50%;left:50%;}
+.s27-fragments i {display:block;position:absolute;width:70px;height:70px;overflow:hidden;clip-path:polygon(0 0,100% 20%,60% 100%,20% 70%);opacity:0;animation:s27-fragment .95s 1.1s cubic-bezier(.15,.5,.3,1) both;}
+.s27-fragments svg {width:160px;height:180px;transform:translate(var(--fragment-x),var(--fragment-y));}
+.s27-wave {position:absolute;left:50%;top:50%;width:100vmax;height:100vmax;border:2px solid #b7d8ea;border-radius:50%;box-shadow:0 0 48px 12px #b7d8ea77,inset 0 0 35px #b7d8ea55;opacity:0;animation:s27-wave .95s 1.1s cubic-bezier(.15,.5,.25,1) both;}
+.s27-snow {position:fixed;inset:0;pointer-events:none;z-index:35;overflow:hidden;/* Keep particles away from text, QR, forms and CTA. */mask-image:linear-gradient(90deg,#000 0%,transparent 9%,transparent 91%,#000 100%);}
+.s27-snow i {position:absolute;left:var(--x);width:var(--size);height:var(--size);background:#d7efff;opacity:.6;top:0;animation:s27-snow 3s linear var(--delay) 1 both;}
+.s27-snow.is-settled i {animation:none;top:var(--y);opacity:.42;}
+@keyframes s27-fall {0% {transform:translate(-50%,calc(-50vh - 230px)) rotate(-12deg);} 72% {transform:translate(-50%,-50%) rotate(3deg);opacity:1;} 99% {transform:translate(-50%,-50%) rotate(0);opacity:1;} 100% {opacity:0;}}
+@keyframes s27-crack {0%{opacity:0;}100%{opacity:1;}}
+@keyframes s27-fragment {0%{opacity:1;transform:rotate(var(--angle)) translate(0) scale(1);}75%{opacity:.8;}100%{opacity:0;transform:rotate(var(--angle)) translate(var(--distance)) rotate(80deg) scale(.25);}}
+@keyframes s27-wave {0% {opacity:.95;transform:translate(-50%,-50%) scale(.02);} 64% {opacity:.75;} 100% {opacity:0;transform:translate(-50%,-50%) scale(1.5);}}
+@keyframes s27-snow {from{transform:translateY(-10px);}to{transform:translateY(95vh);}}
+:root[data-s27-wave]::view-transition {pointer-events:none;}
+:root[data-s27-wave]::view-transition-old(root) {animation:none;}
+:root[data-s27-wave]::view-transition-new(root) {animation:s27-reveal .95s cubic-bezier(.15,.5,.25,1) both;}
+:root[data-s27-wave]::view-transition-group(root) {animation-duration:.95s;}
+:root[data-s27-wave] .s27-scene {view-transition-name:s27-effects;}
+:root[data-s27-wave]::view-transition-group(s27-effects) {animation:none;}
+:root[data-s27-wave]::view-transition-old(s27-effects) {display:none;}
+:root[data-s27-wave]::view-transition-new(s27-effects) {animation:none;}
+@keyframes s27-reveal {from{clip-path:circle(0 at 50% 50%);}to{clip-path:circle(75vmax at 50% 50%);}}
+[data-season="frozen"].event-page-v2 .event-v2-intro {background:var(--s27-surface);color:var(--s27-text);border-color:var(--s27-border);}
+.s27-caption {display:none;}
+[data-season="frozen"] .s27-caption {display:inline-block;margin:0 0 18px;color:var(--s27-accent);border-bottom:1px solid var(--s27-border);padding:0 0 7px;letter-spacing:.14em;font-size:12px;font-weight:650;}
+[data-season="frozen"] .section-label {color:var(--s27-muted)!important;}
+[data-season="frozen"] :is(.landing-photos,.landing-empty,.footer,.profile-shell,.checkout-shell,.ticket-page-shell) {border-color:var(--s27-border);}
+[data-season="frozen"] .site-header .brand-logo-mark,
+[data-season="frozen"] .inner-header .brand-logo-mark {background-color:var(--s27-text);}
+[data-season="frozen"] .landing-hero::before {background:
+  radial-gradient(circle at center,transparent 0 calc(31% - 1px),#9ec9e438 31%,transparent calc(31% + 1px) calc(46% - 1px),#9ec9e41c 46%,transparent calc(46% + 1px)),
+  radial-gradient(ellipse at center,#243f57 0%,#111c2b 55%,transparent 86%),
+  repeating-linear-gradient(90deg,#b7d8ea0d 0 1px,transparent 1px 84px);}
+[data-season="frozen"] .landing-hero h1 {font-size:clamp(28px,4vw,62px);}
+[data-season="frozen"] .landing-hero-meta {display:none;}
+[data-season="frozen"] :is(.event-v2-hero,.gallery-hero-v2) {border-bottom:1px solid var(--s27-border);}
+[data-season="frozen"] :is(.event-v2-program,.event-v2-map,.event-v2-final,.event-v2-tickets) {border-color:var(--s27-border)!important;}
+[data-season="frozen"] .checkout-experience,[data-season="frozen"].event-page-themed {--event-primary:#151f30!important;--event-secondary:#405e7c!important;--event-accent:#b7d8ea!important;}
+[data-season="frozen"] :is(.profile-identity,.profile-section,.checkout-panel,.checkout-summary,.checkout-success-shell) {
+  background:linear-gradient(135deg,#1a2b40,var(--s27-surface) 56%)!important;
+}
+[data-season="frozen"] .checkout-shell,[data-season="frozen"]:is(.checkout-success-page,.profile-page-v2,.ticket-page) {
+  background-image:radial-gradient(ellipse at 85% 0,#18304a,transparent 62%)!important;
+}
+[data-season="frozen"] :is(.checkout-panel-head span,.checkout-summary-kicker,.checkout-progress .is-active,.digital-ticket-topline strong,.ticket-overline) {
+  color:var(--s27-accent)!important;
+}
+[data-season="frozen"] :is(.checkout-progress span,.checkout-note,.checkout-summary>p,.profile-backend-note,.profile-memory-empty p,.profile-setting-row span,.ticket-event-copy>p,.digital-ticket-footer p) {
+  color:var(--s27-muted);
+}
+[data-season="frozen"] :is(.checkout-progress,.checkout-success-order,.checkout-summary-lines div,.profile-history-section,.profile-settings-list,.profile-setting-row,.digital-ticket-topline) {border-color:var(--s27-border);}
+[data-season="frozen"] :is(.checkout-promo-input button,.checkout-quantity button,.checkout-progress,.profile-setting-row,.profile-telegram) {background-color:#0e1826;color:var(--s27-text);}
+[data-season="frozen"] :is(.checkout-promo-field .is-error,.profile-error) {color:#ffd4d8!important;}
+[data-season="frozen"] :is(.checkout-promo-field .is-success,.profile-success) {color:#d3f3e4!important;}
+[data-season="frozen"] :is(.checkout-ticket-option,.checkout-pay-button):disabled {opacity:1;border-color:var(--s27-border)!important;background:#202c3d!important;color:#bdd5e5!important;}
+[data-season="frozen"] .checkout-ticket-option.is-selected {outline-color:var(--s27-accent);}
+[data-season="frozen"] :is(.checkout-consent input,.checkout-fields input[type="checkbox"]) {accent-color:var(--s27-accent);}
+[data-season="frozen"] .checkout-success-shell {margin-block:clamp(28px,6vw,90px);padding:clamp(22px,6vw,88px);border:1px solid var(--s27-border);}
+[data-season="frozen"] :is(.agayo-id-card:not(.has-level-image),.profile-event-ticket-v134,.profile-history-ticket-v134) {
+  background-image:linear-gradient(145deg,#243c54,#111b2a)!important;border-color:var(--s27-border);
+}
+[data-season="frozen"] .s27-footer-experience {border-top:1px solid #55789266;}
+.admin-seasonal-selection>label {display:flex;gap:9px;align-items:center;}
+.admin-seasonal-selection>label input {width:22px;min-height:22px;}
+.admin-seasonal-selection>p {margin:10px 0;color:inherit;}
+.admin-seasonal-sample summary {cursor:pointer;}
+.admin-seasonal-sample>div {margin-top:12px;padding:20px;background:#151f30;border:1px solid #557892;color:#f4f8fc;display:grid;gap:8px;}
+.admin-seasonal-sample small {color:#b7d8ea;}
+@media(max-width:600px){[data-season="frozen"] .landing-hero h1 {font-size:clamp(28px,7.6vw,46px);} [data-season="frozen"] .landing-hero-copy {padding-top:100px;padding-bottom:70px;}[data-season="frozen"] .landing-hero-meta {font-size:14px;} .s27-home-year {font-size:clamp(76px,25vw,130px);} .s27-snow i:nth-child(n+13){display:none;} [data-season="frozen"] .landing-actions {flex-wrap:wrap;} }
+@media(prefers-reduced-motion:reduce){.s27-scene,.s27-snow{display:none;}:root[data-s27-wave]::view-transition-new(root){animation:none;}[data-season="frozen"] * {scroll-behavior:auto!important;} }
+@media print {.s27-scene,.s27-snow,.s27-footer-experience,.s27-intro{display:none!important;}[data-season="frozen"] .digital-ticket {box-shadow:none;print-color-adjust:exact;} [data-season="frozen"] .live-ticket-qr {break-inside:avoid;} }

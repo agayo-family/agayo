@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import TeamAccessPanel from './TeamAccessPanel';
 import AdminEventsManager, { type StoredEvent } from './AdminEventsManager';
+import type { SeasonalSelection } from '@/lib/seasonal/selection';
 import AdminMediaManager from './AdminMediaManager';
 import AdminPeriodSummary from './AdminPeriodSummary';
 import './admin-navigation.css';
@@ -124,6 +125,7 @@ export default function AdminDashboard({ access, previewMode = false }: { access
     { id:'preview-lamp', slug:'vernite-lampovost', title:'ВЕРНИТЕ ЛАМПОВОСТЬ', starts_at:'2026-09-12T17:30:00+03:00', ends_at:'2026-09-12T21:00:00+03:00', status:'published', sales_state:'open', ticket_mode:'general-admission' },
     { id:'preview-night', slug:'agayo-night', title:'AGAYO NIGHT', starts_at:'2026-08-29T18:00:00+03:00', ends_at:'2026-08-29T21:00:00+03:00', status:'published', sales_state:'closed', ticket_mode:'zones' },
   ] : []);
+  const [seasonalSelection, setSeasonalSelection] = useState<SeasonalSelection | null>(null);
 
   useEffect(() => {
     if (!previewMode) return;
@@ -158,7 +160,10 @@ export default function AdminDashboard({ access, previewMode = false }: { access
     if (previewMode || !can("manage_events")) return;
     fetch("/api/admin/events", { cache: "no-store" }).then(async (response) => {
       const data = await response.json();
-      if (response.ok) setStoredEvents(data.events || []);
+      if (response.ok) {
+        setStoredEvents(data.events || []);
+        setSeasonalSelection(data.seasonalSelection ?? null);
+      }
     }).catch(() => undefined);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [previewMode]);
@@ -343,7 +348,8 @@ export default function AdminDashboard({ access, previewMode = false }: { access
 
         {tab === 'events' && (
           <section className="admin-content">
-            <AdminEventsManager access={access} previewMode={previewMode} events={storedEvents} setEvents={setStoredEvents} />
+            <AdminEventsManager access={access} previewMode={previewMode} events={storedEvents} setEvents={setStoredEvents}
+              seasonalSelection={seasonalSelection} setSeasonalSelection={setSeasonalSelection} />
           </section>
         )}
 

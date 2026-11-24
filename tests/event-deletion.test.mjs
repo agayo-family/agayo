@@ -210,9 +210,10 @@ test('event list exposes deletion only to event managers within their event scop
   const { default: Manager } = await loadTsx('../components/AdminEventsManager.tsx', {
     '@/lib/client/upload': {}, '@/lib/event-palette': {}, '@/lib/legal': { DEFAULT_EVENT_RULES: '' },
     '@/lib/admin-ticket-theme': await loadTsx('../lib/admin-ticket-theme.ts'),
+    '@/lib/event-presentation': await loadTsx('../lib/event-presentation.ts'),
   });
   const events = [{ id: actor, slug: 'allowed', title: 'Событие', starts_at: '2080-11-01', ends_at: null, status: 'draft', sales_state: 'closed', ticket_mode: 'zones' }];
-  const html = access => renderToStaticMarkup(createElement(Manager, { access, previewMode: false, events, setEvents: () => {} }));
+  const html = access => renderToStaticMarkup(createElement(Manager, { access, previewMode: false, events, setEvents: () => {}, seasonalSelection: null, setSeasonalSelection: () => {} }));
   const base = { role: 'organizer', permissions: ['manage_events'], allEvents: false, eventSlugs: ['allowed'] };
   assert.ok(html(base).includes('Удалить мероприятие'));
   assert.equal(html({ ...base, permissions: [] }).includes('Удалить мероприятие'), false);

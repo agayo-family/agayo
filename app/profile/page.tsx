@@ -14,6 +14,7 @@ import HalloweenArt from '@/components/HalloweenArt';
 import { eventPalette, isHalloweenEvent } from '@/lib/event-presentation';
 import { personalTicketDescriptions } from '@/lib/server/personal-ticket-store';
 import { readProfileTicketPage } from '@/lib/server/profile-ticket-store';
+import { staticSeason } from '@/lib/seasonal/config';
 
 export const dynamic = "force-dynamic";
 
@@ -33,7 +34,7 @@ function eventTicketStyle(event:any):CSSProperties {
   } as CSSProperties;
 }
 
-export default async function ProfilePage({ searchParams }: { searchParams: Promise<{ page?: string; activePage?: string }> }) {
+export default async function ProfilePage({ searchParams }: { searchParams: Promise<{ page?: string; activePage?: string; preview?: string }> }) {
   const params = await searchParams;
   const parsed = Number(params.page);
   const page = Number.isInteger(parsed) && parsed > 0 ? Math.min(parsed, 10000) : 1;
@@ -65,11 +66,12 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
   const manualLevel = Boolean(user?.loyalty_override_level);
 
   return (
-    <main id="main-content" className="inner-page profile-page-v2">
+    <main id="main-content" className="inner-page profile-page-v2" data-season-view="account" data-season={staticSeason(params)}>
       <SiteHeader />
       <div className="profile-shell">
         <section className="profile-identity">
           <div className="profile-identity-copy">
+            <span className="s27-caption">Loading... 2027</span>
             <div className="section-label">03 / ПРОФИЛЬ</div>
             <p className="profile-kicker">ТВОЙ ЦИФРОВОЙ ПРОПУСК В AGAYO</p>
             <h1>AGAYO<br />ID</h1>

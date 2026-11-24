@@ -18,7 +18,10 @@ export async function GET() {
     const sql=db();
     const rows=await sql`SELECT id,slug,title,starts_at,ends_at,status,sales_state,ticket_mode,poster_image,theme_primary,theme_secondary,theme_accent FROM events e
       WHERE (to_jsonb(e)->>'deleted_at') IS NULL ORDER BY starts_at DESC`;
-    return NextResponse.json({ events: rows.filter(event => canAccessEvent(access, String(event.slug))) });
+    const seasonalSelection = process.env.AGAYO_SEASON_EVENT_EDITOR === '1'
+      ? await (await import('@/lib/server/seasonal-event')).readSeasonalSelection(sql, access)
+      : null;
+    return NextResponse.json({ events: rows.filter(event => canAccessEvent(access, String(event.slug))), ...(seasonalSelection && { seasonalSelection }) });
   } catch(error) { const status=error instanceof AdminAccessError?error.status:500; return NextResponse.json({error:error instanceof Error?error.message:"Ошибка"},{status}); }
 }
 
@@ -28,6 +31,8 @@ export async function POST(request: Request) {
     const desiredStatus=body.status === "published" ? "published" : "draft";
     const actor=await requireAdminPermission(desiredStatus === "published" ? "publish_events" : "manage_events");
     if (actor.role !== 'owner' && !actor.allEvents) throw new AdminAccessError('Создавать мероприятия может сотрудник с доступом ко всем событиям', 403);
+    const seasonal = body.seasonalSelection === undefined ? null : await import('@/lib/server/seasonal-event');
+    const seasonalChange = seasonal?.parseSeasonalChange(request, body.seasonalSelection, actor);
     const title=String(body.title||"").trim();
     if(title.length<2) return NextResponse.json({error:"Укажи название мероприятия"},{status:400});
     const startsAt=new Date(String(body.startsAt||""));
@@ -56,6 +61,7 @@ export async function POST(request: Request) {
       if(!titleText) continue;
       await tx`INSERT INTO event_program_items(event_id,time_label,title,sort_order) VALUES(${eventId},${label},${titleText},${i})`;
     }
+    if (seasonal && seasonalChange) await seasonal.applySeasonalSelection(tx, eventId, actor, seasonalChange);
     await tx`INSERT INTO admin_audit_log(actor_user_id,action,target_type,target_id,details)
       VALUES(${actor.userId},'event.create','event',${eventId},${JSON.stringify({slug,title,status:desiredStatus})}::text::jsonb)`;
     return { id: eventId, slug };

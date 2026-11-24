@@ -23,6 +23,7 @@ export type TicketCategory = {
 };
 
 export type AgayoEvent = {
+  id?: string;
   slug: string;
   title: string;
   dateLabel: string;

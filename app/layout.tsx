@@ -4,7 +4,8 @@ import "./v13_3.css";
 import "./v13_4.css";
 import "./site-audit.css";
 import "./experience.css";
-import EntryReveal from "@/components/EntryReveal";
+import SeasonalExperience from "@/components/seasonal/SeasonalExperience";
+import "./seasonal-2027.css";
 import PublicMotion from "@/components/PublicMotion";
 import HalloweenSoundGate from "@/components/HalloweenSoundGate";
 import { siteOrigin } from "@/lib/site";
@@ -25,5 +26,5 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="ru"><body><EntryReveal /><PublicMotion /><HalloweenSoundGate />{children}</body></html>;
+  return <html lang="ru"><body><SeasonalExperience><PublicMotion /><HalloweenSoundGate />{children}</SeasonalExperience></body></html>;
 }
