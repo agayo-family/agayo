@@ -230,7 +230,7 @@ def admin(browser):
         assert foreign.status == 403, (foreign.status, foreign.text())
         page = owner.new_page()
         open_page(page, candidate, '/admin')
-        page.get_by_role('button', name=re.compile('^Мероприятия$', re.I)).click()
+        page.get_by_role('button', name='События', exact=True).click()
         page.get_by_role('button', name=re.compile('Создать событие')).click()
         checkbox = page.get_by_role('checkbox', name=re.compile('Новогоднее оформление'))
         expect(checkbox).not_to_be_checked()
@@ -390,7 +390,9 @@ def checkout_contract(browser):
                     else:
                         route.fulfill(json={'pending':True, 'orderId':'ORDER-SEASON-027'}, status=200)
                 elif path == '/api/orders/ORDER-SEASON-027/status':
-                    route.fulfill(json={'status':'paid','eventSlug':'loading-2027-fixture','deliveryStatus':'sent'}, status=200)
+                    route.fulfill(json={'orderId':'ORDER-SEASON-027','status':'paid',
+                                        'eventSlug':'loading-2027-fixture','ticketCount':2,
+                                        'delivery':{'total':2,'sent':2,'failed':0}}, status=200)
                 else:
                     route.fallback()
             page.route(origin + '/api/**', mock)
@@ -412,7 +414,7 @@ def checkout_contract(browser):
             expect(pay).to_be_enabled()
             amount = page.locator('.checkout-summary-total strong').inner_text().replace('\xa0', ' ')
             pay.click()
-            expect(page.get_by_role('alert')).to_have_text('Тестовая ошибка заказа')
+            expect(page.locator('.checkout-shell').get_by_role('alert')).to_have_text('Тестовая ошибка заказа')
             if label == 'candidate':
                 screenshot(page, '18_checkout_error_390')
             pay.click()
