@@ -25,8 +25,8 @@ event = '/events/loading-2027-fixture'
 other = '/events/winter-meeting-fixture'
 checkout = event + '/checkout?category=standard'
 ticket = '/tickets/season-fixture-'
-phrase = 'Последняя глава этого года ещё не написана. Лучшие её строки — с теми, кто рядом.'
-columns = (1440, 768, 390, 375, 320)
+phrase = '2026 ещё не закончился.'
+columns = (1920, 1440, 1024, 768, 390, 375, 320)
 results = {}
 errors = []
 
@@ -128,30 +128,38 @@ def scene(browser):
         open_page(page, candidate, '/')
         intro = page.locator('.s27-intro')
         expect(intro).to_be_visible()
-        assert page.locator('.s27-intro-year').inner_text().strip() == ''
+        expect(page.locator('.s27-intro-title')).not_to_have_class(re.compile('is-year'))
         expect(page.get_by_role('button', name='Пропустить', exact=True)).to_be_focused()
-        page.wait_for_function("document.querySelector('.s27-intro-copy > span')?.textContent === '100%'")
+        page.wait_for_function("document.querySelector('.s27-intro-percent')?.textContent === '100%'")
         expect(page.locator('.s27-intro-year')).to_have_text('2027')
         screenshot(page, '02_introduction_100')
         expect(intro).to_have_count(0)
         theme(page, False)
         assert page.locator('#main-content').evaluate("(element) => !element.inert && document.body.style.overflow === ''")
         assert 'ВОСПОМИНАНИЯ' in page.locator('#landing-title').inner_text()
+        poster = page.locator('.landing-hero-backdrop img')
+        poster.wait_for()
+        before = (poster.bounding_box(), poster.get_attribute('src'), page.locator('#landing-title').bounding_box())
+        assert poster.evaluate("image => getComputedStyle(image).objectFit") == 'contain'
+        assert not page.locator('.landing-actions').is_visible()
         screenshot(page, '01_home_before')
-        page.locator('.s27-globe').wait_for(timeout=7500)
-        page.wait_for_function("""() => getComputedStyle(document.querySelector('.s27-globe')).opacity === '1'
-             && document.querySelector('.s27-globe').getAnimations()[0]?.currentTime > 380""")
+        canvas = page.locator('.s27-scene')
+        canvas.wait_for(timeout=7500)
+        page.wait_for_function("""() => {
+          const canvas = document.querySelector('.s27-scene');
+          const data = canvas.getContext('2d').getImageData(canvas.width / 2 - 145, canvas.height * .19, 290, 90).data;
+          return data.some((value, i) => i % 4 === 3 && value >= 150);
+        }""")
+        theme(page, False)
         screenshot(page, '03_globe_fall')
-        page.wait_for_function("() => Number(getComputedStyle(document.querySelector('.s27-crack')).opacity) > .30")
-        screenshot(page, '04_globe_crack')
-        page.locator('.s27-wave').wait_for()
         theme(page)
         screenshot(page, '05_wave')
-        assert page.locator('.s27-scene').evaluate("element => getComputedStyle(element).pointerEvents === 'none'")
+        assert canvas.evaluate("element => getComputedStyle(element).pointerEvents === 'none'")
         expect(page.locator('.s27-snow')).to_be_attached()
-        page.locator('.s27-scene').wait_for(state='detached')
-        page.wait_for_timeout(1100)
-        expect(page.get_by_text(phrase, exact=True)).to_be_visible()
+        canvas.wait_for(state='detached')
+        expect(page.get_by_text(phrase, exact=False)).to_be_visible()
+        assert before == (poster.bounding_box(), poster.get_attribute('src'), page.locator('#landing-title').bounding_box())
+        assert not page.locator('.landing-actions').is_visible()
         screenshot(page, '06_home_after')
         frames = save_video()
         marks = page.evaluate("""performance.getEntriesByType('mark').filter(e => e.name.startsWith('s27-'))
@@ -161,16 +169,10 @@ def scene(browser):
         assert 4950 <= delay <= 5600, delay
         assert 1000 <= indexed['s27-theme-commit'] - indexed['s27-globe-start'] <= 1350, marks
         shift = page.evaluate('window.shiftRecords')
-        discoveries = []
-        for button in page.locator('.s27-character-row button').all():
-            button.focus()
-            button.press('Enter')
-            discoveries.append(page.locator('.s27-character-reply p').inner_text())
-            close = page.get_by_role('button', name='Закрыть находку')
-            close.click()
-            expect(button).to_be_focused()
-        assert len(discoveries) == len(set(discoveries)) == 5
-        screenshot(page, '07_character_buttons')
+        mascot = page.locator('.s27-discovery[data-ready]')
+        expect(mascot).to_be_visible(timeout=7000)
+        discoveries = [mascot.locator('p').inner_text()]
+        screenshot(page, '07_character')
         controls(page, characters=False)
         expect(page.locator('.s27-discovery')).to_have_count(0)
         replay = page.get_by_role('button', name='Повторить трансформацию')
@@ -312,7 +314,7 @@ def protected_routes(browser):
             no_effects(page)
         open_page(page, candidate, '/')
         theme(page, False)
-        assert page.get_by_role('link',name=re.compile('Афиша и билеты')).is_visible()
+        assert page.get_by_role('link',name='Перейти к афише').is_visible()
     return {'static_direct_ssr': True, 'protected': 9, 'legacy_ticket_redirects': True}
 
 
@@ -323,7 +325,7 @@ def interactions(browser):
         theme(page)
         no_effects(page, include_snow=False)
         assert page.evaluate("sessionStorage.getItem('agayo:loading-2027-v1:intro')") is None
-        first_name = page.locator('.profile-editor input').first
+        first_name = page.locator('.profile-settings-section form input').first
         first_name.fill('Сохранить ввод')
         expect(page.locator('.s27-snow,.s27-discovery')).to_have_count(0)
         assert first_name.input_value() == 'Сохранить ввод'
@@ -351,8 +353,7 @@ def interactions(browser):
         theme(page, False)
         no_effects(page, include_snow=False)
         expect(page.locator('.s27-snow')).to_have_count(0)
-        page.get_by_role('button', name=re.compile('Ёлочный дух')).click()
-        expect(page.get_by_role('status')).to_have_text('Главное не помещается в пиксели.')
+        expect(page.locator('.s27-discovery')).to_have_count(0)
         open_page(page, candidate, '/events')
         expect(page.locator('.s27-snow')).to_be_attached()
         theme(page, False)
@@ -367,7 +368,7 @@ def interactions(browser):
         controls(page, enabled=False)
         expect(page.locator('.s27-intro')).to_have_count(0)
         assert page.locator('#main-content').evaluate('node => !node.inert && document.body.style.overflow === ""')
-    return {'skip': 'Escape', 'hidden_time_ms':5200, 'off_during':['intro','fall'], 'about_character':1}
+    return {'skip': 'Escape', 'hidden_time_ms':5200, 'off_during':['intro','fall']}
 
 
 def checkout_contract(browser):
@@ -468,17 +469,11 @@ def responsive(browser):
                 theme(page)
                 doc = page.evaluate("""() => ({root:document.documentElement.clientWidth, scroll:document.documentElement.scrollWidth,
                     viewport:innerWidth, visual:visualViewport.width,
-                    buttons:[...document.querySelectorAll('.landing-actions a,.checkout-pay-button,.event-hero-actions a')]
+                    buttons:[...document.querySelectorAll('.landing-action,.checkout-pay-button,.event-hero-actions a')]
                       .map(node => ({label:node.innerText, left:Math.round(node.getBoundingClientRect().left), right:Math.round(node.getBoundingClientRect().right)}))})""")
                 measurements.append({'width':width,'page':name,**doc})
                 if width in (390,320):
                     screenshot(page, f'{name}_{width}')
-            if width == 390:
-                open_page(page, candidate, '/')
-                control = page.locator('.s27-character-row button').first
-                control.tap()
-                expect(page.get_by_role('status')).to_have_text('Тут хранится кое-что тёплое.')
-                screenshot(page, '19_character_reply_390')
     (out / 'responsive.json').write_text(json.dumps(measurements, ensure_ascii=False, indent=2))
     overflow = [m for m in measurements if m['scroll'] > m['root']+1 or m['visual'] > m['width']+1 or
                 any(button['left'] < 0 or button['right'] > m['width']+1 for button in m['buttons'])]

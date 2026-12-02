@@ -1,59 +1,63 @@
 'use client';
 
 import { useLayoutEffect, useRef, useState } from 'react';
+import { SnowAmbient } from './SeasonalEffects';
 
-const progressMs = 2300;
-const introMs = 2600;
+const stages = ['SAVING MEMORIES...', 'LOADING NEW MOMENTS...', 'PREPARING 2027...', 'NEW CHAPTER UNLOCKED'];
 
 export default function LoadingIntro({ finish }: { finish: () => void }) {
   const [progress, setProgress] = useState(0);
+  const [ending, setEnding] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
   const skip = useRef<HTMLButtonElement>(null);
+
   useLayoutEffect(() => {
-    const main = document.getElementById('main-content');
-    const previousInert = main?.inert ?? false;
+    const element = dialog.current;
+    if (!element) return;
     const previousOverflow = document.body.style.overflow;
-    const previousFocus = document.activeElement;
-    if (main) main.inert = true;
+    element.showModal();
     document.body.style.overflow = 'hidden';
     skip.current?.focus({ preventScroll: true });
-    const started = performance.now();
+    const start = performance.now();
     let frame = 0;
     performance.mark('s27-intro-start');
     const tick = (now: number) => {
-      const elapsed = now - started;
-      setProgress(Math.min(100, Math.floor(elapsed * 100 / progressMs)));
-      if (elapsed >= introMs) finish();
+      const elapsed = now - start;
+      setProgress(Math.min(100, Math.floor(elapsed * 100 / 2260)));
+      if (elapsed >= 2660) setEnding(true);
+      if (elapsed >= 2940) finish();
       else frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(frame);
-      if (main) main.inert = previousInert;
+      element.close();
       document.body.style.overflow = previousOverflow;
-      if (previousFocus instanceof HTMLElement && previousFocus !== document.body && previousFocus.isConnected) {
-        previousFocus.focus({ preventScroll: true });
-      } else if (main?.isConnected) {
-        const previousTabIndex = main.getAttribute('tabindex');
-        main.tabIndex = -1;
-        main.focus({ preventScroll: true });
-        if (previousTabIndex === null) main.removeAttribute('tabindex');
-        else main.setAttribute('tabindex', previousTabIndex);
-      }
     };
   }, [finish]);
 
-  return <div className="s27-intro" role="dialog" aria-modal="true" aria-label="Вступление Loading" onKeyDown={event => {
-    if (event.key === 'Escape') finish();
-    if (event.key === 'Tab') event.preventDefault();
-  }}>
+  const stage = Math.min(3, Math.floor(progress * 3 / 100));
+  return <dialog
+    ref={dialog}
+    className={ending ? 's27-intro is-ending' : 's27-intro'}
+    aria-label="Вступление Loading… 2027"
+    onCancel={event => {
+      event.preventDefault();
+      finish();
+    }}
+  >
+    <SnowAmbient weak={false} preview />
     <button ref={skip} type="button" onClick={finish} className="s27-skip">Пропустить</button>
     <div className="s27-intro-copy" aria-hidden="true">
-      <p>Loading...</p>
+      <p className="s27-intro-eyebrow">NEXT CHAPTER</p>
+      <div className={progress === 100 ? 's27-intro-title is-year' : 's27-intro-title'}>
+        <span className="s27-intro-loading">Loading<span>...</span></span>
+        <span className="s27-intro-year">2<span>0</span>27<i /></span>
+      </div>
       <div className="s27-progress"><i style={{ transform: 'scaleX(' + progress / 100 + ')' }} /></div>
-      <span>{progress}%</span>
-      <div className="s27-intro-year">{progress === 100 ? '2027' : '\u00a0'}</div>
-      <small>{progress < 35 ? 'Сохраняем моменты' : progress < 75 ? 'Готовим новые встречи' : 'Следующая глава'}</small>
+      <div className="s27-intro-info"><span>{stages[stage]}</span><span className="s27-intro-percent">{progress}%</span></div>
     </div>
+    <p className="s27-intro-date" aria-hidden="true">31.12.2026 / 01.01.2027</p>
     <span className="s27-sr">Зимнее вступление. Нажми «Пропустить» или Escape, чтобы перейти к сайту.</span>
-  </div>;
+  </dialog>;
 }

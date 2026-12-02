@@ -54,6 +54,7 @@ const image = ({ fill: _fill, priority: _priority, ...props }) => createElement(
 const { default: HomePhotos } = await loadTsx('../components/HomePhotos.tsx', { 'next/image': image, 'next/link': link });
 const loadHome = getHomePhotos => loadTsx('../app/(landing)/page.tsx', {
   '@/components/seasonal/SeasonalCopy': SeasonalCopy,
+  '@/lib/seasonal/config': { seasonEnabled: () => false },
   'next/image': image, 'next/link': link, '@/components/SiteHeader': () => null,
   '@/components/UpcomingAgenda': () => createElement('section', { id: 'upcoming-events' }, 'Афиша'),
   '@/components/HomePhotos': HomePhotos, '@/lib/events': { partitionEvents: () => ({ upcoming: [] }) },

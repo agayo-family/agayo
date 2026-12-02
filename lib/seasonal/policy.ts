@@ -18,7 +18,7 @@ export function routePolicy(pathname: string, search = '', view?: string, select
   const immediate = ['account', 'checkout', 'ticket'].includes(route) || route === 'event' && selected && !halloween;
   return { route, scene, immediate, intro: scene || route === 'catalog' || route === 'about',
     snow: route !== 'protected' && !['checkout', 'about'].includes(route) && !halloween,
-    characters: ['home', 'gallery', 'account', 'ticket', 'about', 'event'].includes(route) && !halloween };
+    characters: scene };
 }
 export function createSession(storage?: Pick<Storage, 'getItem' | 'setItem'>) {
   const memory = new Map<string, string>();

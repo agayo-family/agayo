@@ -21,7 +21,7 @@ for path in app components db lib public package.json package-lock.json tsconfig
   cp -R -- "$source_root/$path" "$preview_root/"
 done
 mkdir "$preview_root/scripts"
-cp -- "$source_root/scripts/seasonal-preview-db.cjs" "$preview_root/scripts/"
+cp -- "$source_root/scripts/"{seasonal-preview-db.cjs,agayo-preview-environment.cjs,agayo-preview-environment.d.cts} "$preview_root/scripts/"
 if [[ "$season" == 1 ]]; then cp -R -- "$source_root/planning" "$preview_root/"; fi
 ln -s -- "$source_root/node_modules" "$preview_root/node_modules"
 cd "$preview_root"

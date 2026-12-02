@@ -1,83 +1,164 @@
 'use client';
 
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import type { SeasonRoute } from '@/lib/seasonal/policy';
-import { CharacterArt, GlobeArt } from './PixelArt';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { GlobeEffect, Snowfall, randomBetween } from './animation';
+import { paintCharacter, replies } from './character-art';
 
 export function SnowGlobe({ onImpact, onFinish }: { onImpact: () => void; onFinish: () => void }) {
-  const finish = useRef(onFinish);
-  finish.current = onFinish;
+  const view = useRef<HTMLCanvasElement>(null);
+  const callbacks = useRef({ onImpact, onFinish });
+  useLayoutEffect(() => { callbacks.current = { onImpact, onFinish }; }, [onImpact, onFinish]);
+
   useEffect(() => {
-    const timer = window.setTimeout(() => finish.current(), 2600);
-    return () => window.clearTimeout(timer);
+    const canvas = view.current;
+    if (!canvas) return;
+    const effect = new GlobeEffect(canvas);
+    const resize = () => effect.resize(canvas.clientWidth, canvas.clientHeight);
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
+
+    let frame = 0;
+    let previous = performance.now();
+    const update = (now: number) => {
+      effect.frame(Math.min(.075, (now - previous) / 1000), () => callbacks.current.onImpact());
+      previous = now;
+      if (effect.finished) callbacks.current.onFinish();
+      else frame = requestAnimationFrame(update);
+    };
+    performance.mark('s27-globe-start');
+    frame = requestAnimationFrame(update);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('resize', resize);
+    };
   }, []);
-  return <div className="s27-scene" aria-hidden="true">
-    <div className="s27-globe" onAnimationStart={event => {
-      if (event.target === event.currentTarget) performance.mark('s27-globe-start');
-    }}>
-      <GlobeArt />
-      <svg className="s27-crack" viewBox="0 0 160 180"><path d="m80 24-8 30 18 14-14 25 16 18M90 68l26-10M76 93l-26 6" /></svg>
-    </div>
-    <div className="s27-fragments">
-      {Array.from({ length: 16 }, (_, index) => <i key={index} style={{
-        '--angle': `${index * 22.5}deg`,
-        '--distance': `${105 + index % 4 * 45}px`,
-        '--fragment-x': `${-32 - index % 4 * 19}px`,
-        '--fragment-y': `${-32 - Math.floor(index / 4) * 15}px`,
-      } as CSSProperties}><GlobeArt /></i>)}
-    </div>
-    <div className="s27-wave" onAnimationStart={onImpact} onAnimationEnd={onFinish} />
-  </div>;
+
+  return <canvas ref={view} className="s27-scene" aria-hidden="true" />;
 }
 
-export function SnowAmbient({ settled, weak }: { settled: boolean; weak: boolean }) {
-  return <div className={`s27-snow ${settled || weak ? 'is-settled' : ''}`} aria-hidden="true">
-    {Array.from({ length: weak ? 8 : 24 }, (_, index) => <i key={index} style={{
-      '--x': `${index % 2 ? 99 - (index * 7 % 11) * .65 : 1 + (index * 7 % 11) * .65}%`,
-      '--y': `${9 + (index * 29 % 87)}%`,
-      '--delay': `${-index * .11}s`,
-      '--size': `${2 + index % 3}px`,
-    } as CSSProperties} />)}
-  </div>;
+export function SnowAmbient({ weak, preview = false, page = '' }: { weak: boolean; preview?: boolean; page?: string }) {
+  const view = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const canvas = view.current;
+    if (!canvas) return;
+    const effect = new Snowfall(canvas, preview ? .42 : weak ? .56 : 1);
+    let clearAreas: { x: number; y: number; width: number; height: number }[] = [];
+    let measure = true;
+    const resize = () => {
+      effect.sizeToView(canvas.clientWidth, canvas.clientHeight);
+      measure = true;
+    };
+    const remeasure = () => { measure = true; };
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
+    if (!preview) {
+      window.addEventListener('scroll', remeasure, { passive: true });
+      window.addEventListener('focusin', remeasure);
+      window.addEventListener('focusout', remeasure);
+    }
+
+    let frame = 0;
+    let previous = performance.now();
+    const update = (now: number) => {
+      if (!preview && measure) {
+        const protectedElements = document.querySelectorAll(
+          '.ticket-qr-wrap,.profile-settings-section form,.auth-card,.profile-live-ticket,.profile-history-ticket-v134,.landing-action,input,textarea,select',
+        );
+        clearAreas = Array.from(protectedElements, element => element.getBoundingClientRect())
+          .filter(rect => rect.width && rect.height && rect.bottom >= 0 && rect.top <= canvas.clientHeight)
+          .map(rect => ({ x: rect.x - 6, y: rect.y - 6, width: rect.width + 12, height: rect.height + 12 }));
+        measure = false;
+      }
+      effect.draw(Math.min(.075, (now - previous) / 1000), clearAreas);
+      previous = now;
+      frame = requestAnimationFrame(update);
+    };
+    frame = requestAnimationFrame(update);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('resize', resize);
+      window.removeEventListener('scroll', remeasure);
+      window.removeEventListener('focusin', remeasure);
+      window.removeEventListener('focusout', remeasure);
+    };
+  }, [weak, preview, page]);
+
+  return <canvas ref={view} className={preview ? 's27-intro-snow' : 's27-snow'} aria-hidden="true" />;
 }
 
-const characters = [
-  ['Снеговик', 'Тут хранится кое-что тёплое.'],
-  ['Зимняя птица', 'Своих видно и в темноте.'],
-  ['Ёлочный дух', 'Главное не помещается в пиксели.'],
-  ['Подарок', 'Встречи важнее экранов.'],
-  ['Снежный зверёк', 'Следующая история ищет компанию.'],
-] as const;
+type Reply = (typeof replies)[number];
+type Peek = { reply: Reply; side: 'left' | 'right'; height: number };
 
-const discoveries: Partial<Record<SeasonRoute, number[]>> = {
-  home: [0, 1, 2, 3, 4],
-  gallery: [1, 4],
-  account: [0, 3],
-  ticket: [3],
-  about: [2],
-  event: [1],
-};
+function CharacterPeek({ peek }: { peek: Peek }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const panel = useRef<HTMLElement>(null);
 
-export function CharacterDiscovery({ route }: { route: SeasonRoute }) {
-  const [found, setFound] = useState<number | null>(null);
-  const buttons = useRef<Record<number, HTMLButtonElement | null>>({});
-  if (!discoveries[route]) return null;
-  return <aside className="s27-discovery" aria-label="Зимние находки">
-    <div className="s27-character-row">
-      {discoveries[route].map(index => <button key={index}
-        ref={element => { buttons.current[index] = element; }}
-        type="button" aria-label={`Найти: ${characters[index][0]}`}
-        aria-expanded={found === index} onClick={() => setFound(found === index ? null : index)}>
-        <CharacterArt index={index} />
-      </button>)}
-    </div>
-    {found !== null && <div className="s27-character-reply">
-      <CharacterArt index={found} />
-      <p role="status">{characters[found][1]}</p>
-      <button type="button" aria-label="Закрыть находку" onClick={() => {
-        buttons.current[found]?.focus();
-        setFound(null);
-      }}>×</button>
-    </div>}
+  useLayoutEffect(() => {
+    if (canvas.current) paintCharacter(canvas.current, peek.reply.character);
+    const element = panel.current;
+    if (!element) return;
+    const width = element.offsetWidth;
+    const height = element.offsetHeight;
+    const obstacles = Array.from(document.querySelectorAll(
+      '#main-content a, #main-content button:not([disabled]), #main-content h1, .s27-replay',
+    ), node => node.getBoundingClientRect())
+      .filter(rect => rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < innerHeight);
+    const opposite = peek.side === 'left' ? 'right' : 'left';
+
+    for (const side of [peek.side, opposite]) {
+      const left = side === 'left' ? 0 : document.documentElement.clientWidth - width;
+      for (const bottom of [peek.height, 66, peek.height + 85, peek.height + 146]) {
+        const top = innerHeight - bottom - height;
+        const overlaps = obstacles.some(rect => left < rect.right + 8 && left + width > rect.left - 8
+          && top < rect.bottom + 8 && top + height > rect.top - 8);
+        if (top < 76 || overlaps) continue;
+        element.dataset.side = side;
+        element.style.setProperty('--s27-peek-bottom', bottom + 'px');
+        element.dataset.ready = "true";
+        return;
+      }
+    }
+  }, [peek]);
+
+  return <aside
+    ref={panel}
+    className="s27-discovery"
+    data-side={peek.side}
+    style={{ '--s27-peek-duration': peek.reply.line.length > 58 ? '6.3s' : '5.2s' } as CSSProperties}
+    aria-label="Зимний персонаж"
+  >
+    <canvas ref={canvas} width="18" height="19" aria-hidden="true" />
+    <p>{peek.reply.line}</p>
   </aside>;
+}
+
+export function CharacterDiscovery() {
+  const [peek, setPeek] = useState<Peek | null>(null);
+
+  useEffect(() => {
+    let timeout = 0;
+    let hide = 0;
+    let previous: Reply | undefined;
+    let remaining = replies.slice();
+
+    function show() {
+      if (!remaining.length) remaining = replies.slice();
+      const different = remaining.filter(reply => reply.character !== previous?.character);
+      const pool = different.length ? different : remaining;
+      const reply = pool[Math.floor(Math.random() * pool.length)];
+      remaining.splice(remaining.indexOf(reply), 1);
+      previous = reply;
+      setPeek({ reply, side: Math.random() > .5 ? 'right' : 'left', height: Math.max(100, Math.round(innerHeight * randomBetween(.13, .22))) });
+      hide = window.setTimeout(() => setPeek(null), reply.line.length > 58 ? 6300 : 5200);
+      timeout = window.setTimeout(show, randomBetween(25_000, 34_000));
+    }
+
+    timeout = window.setTimeout(show, randomBetween(2900, 4100));
+    return () => {
+      window.clearTimeout(timeout);
+      window.clearTimeout(hide);
+    };
+  }, []);
+
+  return peek && <CharacterPeek peek={peek} />;
 }

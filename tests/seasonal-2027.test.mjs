@@ -27,7 +27,10 @@ test('route policy permits the scene on home/gallery and verifies server-backed 
   assert.equal(routePolicy('/events').characters, false);
   assert.equal(routePolicy('/events').snow, true);
   assert.equal(routePolicy('/about').snow, false);
-  assert.equal(routePolicy('/about').characters, true);
+  assert.equal(routePolicy('/about').characters, false);
+  assert.equal(routePolicy('/profile', '', 'account').characters, false);
+  assert.equal(routePolicy('/tickets/test', '', 'ticket').characters, false);
+  assert.equal(routePolicy('/events/seasonal', '', 'event', true).characters, false);
   assert.equal(routePolicy('/events/%D0%B7%D0%B8%D0%BC%D0%B0', '', 'event', true).immediate, true);
   assert.equal(routePolicy('/events/зима', '', 'event', false).immediate, false);
   assert.equal(routePolicy('/events/halloween', '', 'event', true, true).immediate, false);

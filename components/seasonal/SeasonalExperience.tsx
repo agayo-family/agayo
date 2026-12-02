@@ -1,7 +1,7 @@
 'use client';
 
 import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { createPortal, flushSync } from 'react-dom';
+import { createPortal } from 'react-dom';
 import { usePathname, useSearchParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import EntryReveal from '@/components/EntryReveal';
@@ -16,7 +16,6 @@ const CharacterDiscovery = dynamic(() => import('./SeasonalEffects').then(module
 const fixtureControls = process.env.NEXT_PUBLIC_AGAYO_SEASON_TEST_CONTROLS === '1';
 
 type Phase = 'idle' | 'intro' | 'waiting' | 'globe' | 'replay' | 'done';
-type Transition = { finished: Promise<void>; skipTransition: () => void };
 const busySelectors = '[role="dialog"],dialog[open],.mobile-menu.is-open,.gallery-lightbox,.halloween-entry';
 const editingSelectors = 'input,textarea,select,[contenteditable="true"]';
 
@@ -45,10 +44,8 @@ export default function SeasonalExperience({ children }: { children: ReactNode }
   const [ready, setReady] = useState(false);
   const [scene, setScene] = useState<{ key: string; phase: Phase }>({ key: '', phase: 'idle' });
   const [active, setActive] = useState(false);
-  const [snowSettled, setSnowSettled] = useState(false);
   const [sequence, setSequence] = useState(0);
   const store = useRef<ReturnType<typeof createSession> | null>(null);
-  const transition = useRef<Transition | null>(null);
   const committed = useRef(false);
   const seasonalSession = useRef(false);
   const phase = scene.key === key ? scene.phase : 'idle';
@@ -117,9 +114,7 @@ export default function SeasonalExperience({ children }: { children: ReactNode }
     const view = routePolicy(path, query, main.dataset.seasonView, main.dataset.seasonSelected === 'true', main.dataset.seasonHalloween === 'true');
     const saved = store.current?.read('active') ?? false;
     setActive(view.immediate || view.scene && (saved || reduced || !config.globe));
-    setSnowSettled(false);
     setPhase(!reduced && view.intro && config.intro && !store.current?.read('intro') && !isBusy() ? 'intro' : 'waiting');
-    return () => transition.current?.skipTransition();
   }, [path, query, main, enabled, ready, reduced, config.intro, config.globe, setPhase]);
 
   const themed = enabled && (policy.immediate || policy.scene && active);
@@ -128,9 +123,11 @@ export default function SeasonalExperience({ children }: { children: ReactNode }
     if (query === null && enabled) return;
     if (themed) main.dataset.season = 'frozen';
     else delete main.dataset.season;
+    if (enabled && policy.route === 'home') main.dataset.seasonCampaign = 'true';
+    else delete main.dataset.seasonCampaign;
     if (enabled && policy.scene && !reduced && config.globe) main.dataset.seasonScene = 'true';
     else delete main.dataset.seasonScene;
-  }, [main, query, enabled, themed, policy.scene, reduced, config.globe]);
+  }, [main, query, enabled, themed, policy.route, policy.scene, reduced, config.globe]);
 
   useEffect(() => {
     if (!ready || !enabled || policy.route === 'protected') return;
@@ -165,65 +162,44 @@ export default function SeasonalExperience({ children }: { children: ReactNode }
     return () => window.clearTimeout(timer);
   }, [enabled, policy.scene, phase, reduced, active, config.globe, busy, hidden, setPhase]);
 
-  const commit = useCallback((animated: boolean) => {
+  const commit = useCallback(() => {
     if (committed.current) return;
     committed.current = true;
     store.current?.write('active');
     performance.mark('s27-theme-commit');
-    const doc = document as Document & { startViewTransition?: (update: () => void) => Transition };
-    if (animated && doc.startViewTransition && !weak && !isBusy() && !document.hidden) {
-      const root = document.documentElement;
-      root.dataset.s27Wave = 'true';
-      const current = doc.startViewTransition(() => flushSync(() => setActive(true)));
-      transition.current = current;
-      const clear = () => {
-        if (transition.current === current) {
-          transition.current = null;
-          delete root.dataset.s27Wave;
-        }
-      };
-      current.finished.then(clear, clear);
-    } else setActive(true);
-  }, [weak]);
+    setActive(true);
+  }, []);
 
   useEffect(() => {
     if (playing && (hidden || busy)) {
-      commit(false);
-      transition.current?.skipTransition();
+      commit();
       setPhase('done');
     }
   }, [playing, hidden, busy, commit, setPhase]);
-
-  useEffect(() => {
-    if (!enabled || !config.snow || !policy.snow || policy.scene && !active || hidden || reduced || busy || phase === 'intro' || snowSettled) return;
-    const timer = setTimeout(() => setSnowSettled(true), 3000);
-    return () => clearTimeout(timer);
-  }, [enabled, config.snow, policy.snow, policy.scene, active, hidden, reduced, busy, phase === 'intro', snowSettled]);
 
   function replay() {
     if (playing || reduced || isBusy()) return;
     committed.current = false;
     setActive(false);
-    setSnowSettled(false);
     setSequence(value => value + 1);
     setPhase('replay');
   }
 
   const canDecorate = enabled && ready && phase !== 'intro' && !busy && !hidden;
   const discovery = policy.characters && config.characters && (!policy.scene || active);
-  const replayAvailable = policy.route === 'home' && config.globe && !reduced && (active || phase === 'replay');
+  const replayAvailable = fixtureControls && policy.route === 'home' && config.globe && !reduced && (active || phase === 'replay');
   return <SeasonalContext.Provider value={{ active: themed, afterNewYear: afterNewYear(now) }}>
     {(config.enabled || fixtureControls) && <Suspense fallback={null}><RouteQuery onChange={setQuery} /></Suspense>}
     {!enabled && !seasonalSession.current && <EntryReveal />}
     {children}
     {enabled && ready && phase === 'intro' && !reduced && !hidden && <LoadingIntro finish={finishIntro} />}
     {enabled && playing && policy.scene && !reduced && !hidden && !busy &&
-      <SnowGlobe key={sequence} onImpact={() => commit(true)} onFinish={() => { commit(false); setPhase('done'); }} />}
-    {canDecorate && policy.snow && config.snow && (!policy.scene || active) && !reduced && <SnowAmbient settled={snowSettled} weak={weak} />}
-    {main && canDecorate && (discovery || replayAvailable) && createPortal(
+      <SnowGlobe key={sequence} onImpact={commit} onFinish={() => { commit(); setPhase('done'); }} />}
+    {canDecorate && policy.snow && config.snow && (!policy.scene || active) && !reduced && <SnowAmbient weak={weak} page={path} />}
+    {canDecorate && discovery && !reduced && <CharacterDiscovery key={key} />}
+    {main && canDecorate && replayAvailable && createPortal(
       <div className="s27-footer-experience">
-        {discovery && <CharacterDiscovery key={key} route={policy.route} />}
-        {replayAvailable && <button className="s27-replay" type="button" aria-disabled={playing} onClick={replay}>Повторить трансформацию</button>}
+        <button className="s27-replay" type="button" aria-disabled={playing} onClick={replay}>Повторить трансформацию</button>
       </div>, main)}
   </SeasonalContext.Provider>;
 }
