@@ -129,7 +129,7 @@ def scene(browser):
         intro = page.locator('.s27-intro')
         expect(intro).to_be_visible()
         expect(intro.locator('.s27-intro-title')).not_to_have_class(re.compile('is-year'))
-        expect(page.get_by_role('button', name='Пропустить', exact=True)).to_be_focused()
+        expect(intro.get_by_role('button')).to_have_count(0)
         expect(intro.locator('.s27-intro-percent')).to_have_text('100%')
         expect(intro.locator('.s27-intro-year')).to_have_text('2027')
         screenshot(page, '02_introduction_100')
@@ -335,8 +335,13 @@ def interactions(browser):
         expect(page.locator('.s27-snow,.s27-discovery')).to_have_count(0)
         assert first_name.input_value() == 'Сохранить ввод'
         open_page(page, candidate, '/')
-        page.get_by_role('button',name='Пропустить',exact=True).press('Escape')
-        expect(page.locator('.s27-intro')).to_have_count(0)
+        intro = page.locator('dialog.s27-intro[open]')
+        expect(intro).to_be_visible()
+        page.keyboard.press('Escape')
+        page.mouse.click(15, 15)
+        expect(intro).to_be_visible()
+        expect(intro.locator('.s27-intro-title')).to_have_class(re.compile('is-year'))
+        expect(intro).to_have_count(0)
         assert page.locator('#main-content').evaluate('node => !node.inert && document.body.style.overflow === ""')
         page.evaluate("""Object.defineProperty(document, 'hidden', { configurable:true, value:true });
           Object.defineProperty(document, 'visibilityState', { configurable:true, value:'hidden' });
@@ -373,7 +378,7 @@ def interactions(browser):
         controls(page, enabled=False)
         expect(page.locator('.s27-intro')).to_have_count(0)
         assert page.locator('#main-content').evaluate('node => !node.inert && document.body.style.overflow === ""')
-    return {'skip': 'Escape', 'hidden_time_ms':5200, 'off_during':['intro','fall']}
+    return {'intro_ignored': ['Escape', 'click'], 'hidden_time_ms':5200, 'off_during':['intro','fall']}
 
 
 def checkout_contract(browser):

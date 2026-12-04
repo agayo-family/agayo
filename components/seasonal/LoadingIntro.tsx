@@ -8,7 +8,6 @@ export default function LoadingIntro({ finish, children }: { finish: () => void;
   const [progress, setProgress] = useState(0);
   const [ending, setEnding] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
-  const skip = useRef<HTMLButtonElement>(null);
 
   useLayoutEffect(() => {
     const element = dialog.current;
@@ -22,7 +21,6 @@ export default function LoadingIntro({ finish, children }: { finish: () => void;
     element.showModal();
     document.body.style.overflow = 'hidden';
     releaseStartupIntro();
-    skip.current?.focus({ preventScroll: true });
     const start = performance.now();
     let frame = 0;
     performance.mark('s27-intro-start');
@@ -45,14 +43,12 @@ export default function LoadingIntro({ finish, children }: { finish: () => void;
     ref={dialog}
     className={ending ? 's27-intro is-ending' : 's27-intro'}
     aria-label="Вступление Loading… 2027"
-    onCancel={event => {
-      event.preventDefault();
-      finish();
-    }}
+    aria-describedby="s27-intro-description"
+    closedby="none"
+    onCancel={event => event.preventDefault()}
   >
     {children}
-    <button ref={skip} type="button" onClick={finish} className="s27-skip">Пропустить</button>
     <LoadingArtwork progress={progress} />
-    <span className="s27-sr">Зимнее вступление. Нажми «Пропустить» или Escape, чтобы перейти к сайту.</span>
+    <span id="s27-intro-description" className="s27-sr">Сайт откроется после завершения заставки.</span>
   </dialog>;
 }

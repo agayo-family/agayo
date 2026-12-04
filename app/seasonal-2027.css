@@ -9,7 +9,7 @@
 [data-season="frozen"] :where(.button-link-accent,.ticket-select,.checkout-pay-button):hover {background:#d7efff!important;color:#091321!important;}
 [data-season="frozen"] :where(input:not([type=checkbox]):not([type=radio]),select,textarea,.checkout-ticket-option) {background:#101a29!important;color:var(--s27-text)!important;border-color:var(--s27-border)!important;}
 [data-season="frozen"] :where(input,textarea)::placeholder {color:#bdd5e5!important;opacity:1;}
-[data-season="frozen"] :where(a,button,input,select,textarea):focus-visible,.s27-discovery button:focus-visible,.s27-replay:focus-visible,.s27-skip:focus-visible {outline:3px solid #fce997!important;outline-offset:4px;}
+[data-season="frozen"] :where(a,button,input,select,textarea):focus-visible,.s27-discovery button:focus-visible,.s27-replay:focus-visible {outline:3px solid #fce997!important;outline-offset:4px;}
 [data-season="frozen"] .checkout-ticket-option.is-selected {border:2px solid #b7d8ea!important;box-shadow:inset 0 0 0 1px #b7d8ea;}
 [data-season="frozen"] :where(button:disabled,[aria-disabled=true]) {opacity:.65;}
 [data-season="frozen"] :where(.checkout-error,.profile-error,[role=alert]) {color:#ffd4d8!important;background:#361e2b!important;}
@@ -134,20 +134,6 @@
 .s27-intro[open] { display:grid; place-items:center; }
 .s27-intro::backdrop { background:transparent; }
 .s27-intro.is-ending { opacity:0; }
-.s27-skip {
-  position:absolute;
-  z-index:2;
-  right:max(22px,env(safe-area-inset-right));
-  top:max(22px,env(safe-area-inset-top));
-  border:0;
-  background:transparent;
-  color:#c5d7e5;
-  min-height:44px;
-  padding:9px 5px;
-  cursor:pointer;
-}
-.s27-skip:focus-visible { outline:1px solid #b7d8ea !important; outline-offset:3px; border-radius:4px; }
-.s27-skip:hover { color:#fff; }
 .s27-intro-copy {
   position:relative;
   width:min(77%,420px);
