@@ -1,6 +1,7 @@
 'use client';
 
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { releaseStartupIntro, startupIntroHasExpired } from '@/lib/seasonal/startup-intro';
 import LoadingArtwork from './LoadingArtwork';
 
 export default function LoadingIntro({ finish, children }: { finish: () => void; children?: ReactNode }) {
@@ -12,13 +13,15 @@ export default function LoadingIntro({ finish, children }: { finish: () => void;
   useLayoutEffect(() => {
     const element = dialog.current;
     if (!element) return;
-    if (typeof element.showModal !== 'function') {
+    if (startupIntroHasExpired() || typeof element.showModal !== 'function') {
+      releaseStartupIntro();
       finish();
       return;
     }
     const previousOverflow = document.body.style.overflow;
     element.showModal();
     document.body.style.overflow = 'hidden';
+    releaseStartupIntro();
     skip.current?.focus({ preventScroll: true });
     const start = performance.now();
     let frame = 0;

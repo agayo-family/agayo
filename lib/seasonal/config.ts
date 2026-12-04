@@ -16,9 +16,17 @@ function boundary(value: string | null, fallback: number) {
   return /T.*(?:Z|[+-]\d{2}:\d{2})$/i.test(value) ? Date.parse(value) : NaN;
 }
 
+export function seasonWindow(config = seasonConfig) {
+  return {
+    start: boundary(config.startsAt, -Infinity),
+    end: boundary(config.endsAt, Infinity),
+  };
+}
+
 export function seasonEnabled(config = seasonConfig, now = Date.now()) {
   if (!config.enabled) return false;
-  return now >= boundary(config.startsAt, -Infinity) && now < boundary(config.endsAt, Infinity);
+  const { start, end } = seasonWindow(config);
+  return now >= start && now < end;
 }
 
 const newYear = Date.parse('2027-01-01T00:00:00+03:00');
@@ -28,7 +36,8 @@ export function afterNewYear(now = Date.now()) {
 }
 
 export function nextSeasonBoundary(config: SeasonConfig, now: number) {
-  return Math.min(...[boundary(config.startsAt, Infinity), boundary(config.endsAt, Infinity), newYear].filter(value => value > now));
+  const { start, end } = seasonWindow(config);
+  return Math.min(...[start, end, newYear].filter(value => value > now));
 }
 
 export function staticSeason(query: { preview?: unknown } = {}) {

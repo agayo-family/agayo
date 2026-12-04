@@ -120,7 +120,7 @@ for (const [label, origin] of [['baseline',baseline], ['candidate',candidate]]) 
     const expectedTheme = label === 'candidate' && ['event','checkout','profile','favorites','success','ticket'].includes(name);
     assert.equal(markup(html).themed, expectedTheme, name);
     const main = markup(html).main;
-    assert.doesNotMatch(html, /<[^>]+class="s27-(intro|scene|snow)\b/);
+    assert.doesNotMatch(html, /<[^>]+class="s27-(?:intro|scene|snow)[\s"]/);
     await writeFile(path.join(out,'ssr',label+'-'+name+'.html'),html);
     (responses[label] ??= {})[name] = { status:response.status, themed:expectedTheme, marker:main.match(/data-season-view="([^"]+)"/)?.[1] };
   }

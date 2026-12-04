@@ -107,7 +107,7 @@
 @keyframes s27-peek { 0%,100% { transform:translateX(var(--s27-slide)); } 10%,87% { transform:translateX(0); } }
 @keyframes s27-speech { 0%,6%,92%,100% { opacity:0; } 11%,87% { opacity:1; } }
 
-:is(.s27-intro,.s27-loading-page) {
+:is(.s27-intro,.s27-loading-page,.s27-startup-intro) {
   color:#edf5fb;
   background:radial-gradient(ellipse at 50% 85%, #192d43, #0c1420 38%, #080b12 76%);
 }

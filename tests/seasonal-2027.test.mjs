@@ -1,14 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { runInNewContext } from 'node:vm';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { loadTs, loadTsx } from './load-ts.mjs';
 import { fixture, actor } from './database-fixture.mjs';
 import { configureBuild } from '../scripts/agayo-preview-environment.cjs';
 
-const { routePolicy, createSession } = await loadTs('../lib/seasonal/policy.ts');
-const { afterNewYear, seasonConfig, seasonEnabled, nextSeasonBoundary } = await loadTs('../lib/seasonal/config.ts');
+const policyModule = await loadTs('../lib/seasonal/policy.ts');
+const configModule = await loadTs('../lib/seasonal/config.ts');
+const { routePolicy, createSession } = policyModule;
+const { afterNewYear, seasonConfig, seasonEnabled, nextSeasonBoundary } = configModule;
 
 test('the first streaming frame uses the seasonal artwork when the campaign is active', async () => {
   const { default: LoadingArtwork } = await loadTsx('../components/seasonal/LoadingArtwork.tsx');
@@ -30,6 +33,52 @@ test('the first streaming frame uses the seasonal artwork when the campaign is a
   assert.match(noIntro, /role="status">Загружаем страницу AGAYO/);
   assert.doesNotMatch(noIntro, /s27-intro-title|agayo-loading-orbit/);
   assert.match(await renderLoading(false, false), /agayo-loading-orbit/);
+});
+
+test('the first-paint script covers eligible first visits and releases a stalled load', async () => {
+  const { startupIntroScript } = await loadTsx('../lib/seasonal/startup-intro.ts', {
+    './config': configModule,
+    './policy': policyModule,
+  });
+  const config = { ...seasonConfig, enabled: true, intro: true, startsAt: null, endsAt: null };
+  const attribute = 'data-season-intro-startup';
+  const now = Date.parse('2026-12-29T18:00:00+03:00');
+  function run(url, { seen = false, reduced = false, settings = config } = {}) {
+    const root = new Map();
+    let expire;
+    runInNewContext(startupIntroScript(settings) ?? '', {
+      Date: { now: () => now },
+      document: { documentElement: { setAttribute: root.set.bind(root), getAttribute: root.get.bind(root) } },
+      window: { setTimeout: callback => { expire = callback; } },
+      location: new URL(url, 'https://www.agayo.ru'),
+      URLSearchParams,
+      matchMedia: () => ({ matches: reduced }),
+      sessionStorage: { getItem: key => seen && key === policyModule.seasonSessionPrefix + 'intro' ? '1' : null },
+    });
+    return { root, expire };
+  }
+  for (const url of ['/', '/gallery/?from=home', '/events', '/about']) {
+    const { root, expire } = run(url);
+    assert.equal(root.get(attribute), 'waiting', url);
+    expire();
+    assert.equal(root.get(attribute), 'expired', url);
+  }
+  const { root, expire } = run('/');
+  root.delete(attribute);
+  expire();
+  assert.equal(root.has(attribute), false);
+
+  for (const [url, options] of [
+    ['/', { seen: true }], ['/', { reduced: true }], ['/profile'], ['/events/loading-2027'],
+    ['/?preview=admin'], ['/gallery/%2F'], ['/gallery/%5C'], ['/gallery//'], ['/gallery/%E0%A4%A'],
+    ['/', { settings: { ...config, enabled: false } }],
+    ['/', { settings: { ...config, intro: false } }],
+    ['/', { settings: { ...config, startsAt: '2026-12-30T00:00:00+03:00' } }],
+    ['/', { settings: { ...config, endsAt: '2026-12-29T18:00:00+03:00' } }],
+    ['/', { settings: { ...config, startsAt: '2026-12-28' } }],
+  ]) {
+    assert.equal(run(url, options).root.has(attribute), false, url);
+  }
 });
 
 test('route policy permits the scene on home/gallery and verifies server-backed detail routes', () => {

@@ -7,6 +7,7 @@ import dynamic from 'next/dynamic';
 import EntryReveal from '@/components/EntryReveal';
 import { afterNewYear, nextSeasonBoundary, seasonConfig, seasonEnabled, type SeasonConfig } from '@/lib/seasonal/config';
 import { createSession, routePolicy } from '@/lib/seasonal/policy';
+import { releaseStartupIntro, startupIntroHasExpired } from '@/lib/seasonal/startup-intro';
 import LoadingIntro from './LoadingIntro';
 import { SeasonalContext } from './SeasonalCopy';
 
@@ -110,11 +111,15 @@ export default function SeasonalExperience({ children }: { children: ReactNode }
   }, [path, query, enabled]);
 
   useLayoutEffect(() => {
+    if (!enabled || !config.intro) releaseStartupIntro();
     if (!ready || !enabled || !main || query === null) { setActive(false); setPhase('idle'); return; }
     const view = routePolicy(path, query, main.dataset.seasonView, main.dataset.seasonSelected === 'true', main.dataset.seasonHalloween === 'true');
     const saved = store.current?.read('active') ?? false;
     setActive(view.immediate || view.scene && (saved || reduced || !config.globe));
-    setPhase(!reduced && view.intro && config.intro && !store.current?.read('intro') && !isBusy() ? 'intro' : 'waiting');
+    const showIntro = !reduced && view.intro && config.intro
+      && !startupIntroHasExpired() && !store.current?.read('intro') && !isBusy();
+    if (!showIntro) releaseStartupIntro();
+    setPhase(showIntro ? 'intro' : 'waiting');
   }, [path, query, main, enabled, ready, reduced, config.intro, config.globe, setPhase]);
 
   const themed = enabled && (policy.immediate || policy.scene && active);

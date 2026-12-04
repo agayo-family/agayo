@@ -9,6 +9,8 @@ import "./seasonal-2027.css";
 import PublicMotion from "@/components/PublicMotion";
 import HalloweenSoundGate from "@/components/HalloweenSoundGate";
 import { siteOrigin } from "@/lib/site";
+import LoadingArtwork from "@/components/seasonal/LoadingArtwork";
+import { startupIntroCss, startupIntroScript } from "@/lib/seasonal/startup-intro";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteOrigin()),
@@ -26,5 +28,20 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="ru"><body><SeasonalExperience><PublicMotion /><HalloweenSoundGate />{children}</SeasonalExperience></body></html>;
+  const startup = startupIntroScript();
+  return (
+    <html lang="ru" suppressHydrationWarning={Boolean(startup)}>
+      {startup && <head>
+        <style>{startupIntroCss}</style>
+        <script id="agayo-season-startup" dangerouslySetInnerHTML={{ __html: startup }} />
+      </head>}
+      <body>
+        {startup && <div className="s27-startup-intro">
+          <LoadingArtwork />
+          <p className="s27-sr" role="status">Загружаем страницу AGAYO</p>
+        </div>}
+        <SeasonalExperience><PublicMotion /><HalloweenSoundGate />{children}</SeasonalExperience>
+      </body>
+    </html>
+  );
 }
