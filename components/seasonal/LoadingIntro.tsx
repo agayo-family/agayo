@@ -1,11 +1,9 @@
 'use client';
 
-import { useLayoutEffect, useRef, useState } from 'react';
-import { SnowAmbient } from './SeasonalEffects';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import LoadingArtwork from './LoadingArtwork';
 
-const stages = ['SAVING MEMORIES...', 'LOADING NEW MOMENTS...', 'PREPARING 2027...', 'NEW CHAPTER UNLOCKED'];
-
-export default function LoadingIntro({ finish }: { finish: () => void }) {
+export default function LoadingIntro({ finish, children }: { finish: () => void; children?: ReactNode }) {
   const [progress, setProgress] = useState(0);
   const [ending, setEnding] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -14,6 +12,10 @@ export default function LoadingIntro({ finish }: { finish: () => void }) {
   useLayoutEffect(() => {
     const element = dialog.current;
     if (!element) return;
+    if (typeof element.showModal !== 'function') {
+      finish();
+      return;
+    }
     const previousOverflow = document.body.style.overflow;
     element.showModal();
     document.body.style.overflow = 'hidden';
@@ -36,7 +38,6 @@ export default function LoadingIntro({ finish }: { finish: () => void }) {
     };
   }, [finish]);
 
-  const stage = Math.min(3, Math.floor(progress * 3 / 100));
   return <dialog
     ref={dialog}
     className={ending ? 's27-intro is-ending' : 's27-intro'}
@@ -46,18 +47,9 @@ export default function LoadingIntro({ finish }: { finish: () => void }) {
       finish();
     }}
   >
-    <SnowAmbient weak={false} preview />
+    {children}
     <button ref={skip} type="button" onClick={finish} className="s27-skip">Пропустить</button>
-    <div className="s27-intro-copy" aria-hidden="true">
-      <p className="s27-intro-eyebrow">NEXT CHAPTER</p>
-      <div className={progress === 100 ? 's27-intro-title is-year' : 's27-intro-title'}>
-        <span className="s27-intro-loading">Loading<span>...</span></span>
-        <span className="s27-intro-year">2<span>0</span>27<i /></span>
-      </div>
-      <div className="s27-progress"><i style={{ transform: 'scaleX(' + progress / 100 + ')' }} /></div>
-      <div className="s27-intro-info"><span>{stages[stage]}</span><span className="s27-intro-percent">{progress}%</span></div>
-    </div>
-    <p className="s27-intro-date" aria-hidden="true">31.12.2026 / 01.01.2027</p>
+    <LoadingArtwork progress={progress} />
     <span className="s27-sr">Зимнее вступление. Нажми «Пропустить» или Escape, чтобы перейти к сайту.</span>
   </dialog>;
 }

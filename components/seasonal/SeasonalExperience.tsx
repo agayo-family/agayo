@@ -7,9 +7,9 @@ import dynamic from 'next/dynamic';
 import EntryReveal from '@/components/EntryReveal';
 import { afterNewYear, nextSeasonBoundary, seasonConfig, seasonEnabled, type SeasonConfig } from '@/lib/seasonal/config';
 import { createSession, routePolicy } from '@/lib/seasonal/policy';
+import LoadingIntro from './LoadingIntro';
 import { SeasonalContext } from './SeasonalCopy';
 
-const LoadingIntro = dynamic(() => import('./LoadingIntro'));
 const SnowGlobe = dynamic(() => import('./SeasonalEffects').then(module => module.SnowGlobe));
 const SnowAmbient = dynamic(() => import('./SeasonalEffects').then(module => module.SnowAmbient));
 const CharacterDiscovery = dynamic(() => import('./SeasonalEffects').then(module => module.CharacterDiscovery));
@@ -98,7 +98,7 @@ export default function SeasonalExperience({ children }: { children: ReactNode }
 
   // Resolve the actual page after Next has rendered it, including async navigation.
   useLayoutEffect(() => {
-    const findMain = () => setMain(document.getElementById('main-content'));
+    const findMain = () => setMain(document.querySelector<HTMLElement>('#main-content:not([data-season-loading])'));
     findMain();
     if (!enabled) return;
     const observer = new MutationObserver(records => {
@@ -192,7 +192,9 @@ export default function SeasonalExperience({ children }: { children: ReactNode }
     {(config.enabled || fixtureControls) && <Suspense fallback={null}><RouteQuery onChange={setQuery} /></Suspense>}
     {!enabled && !seasonalSession.current && <EntryReveal />}
     {children}
-    {enabled && ready && phase === 'intro' && !reduced && !hidden && <LoadingIntro finish={finishIntro} />}
+    {enabled && ready && phase === 'intro' && !reduced && !hidden && <LoadingIntro finish={finishIntro}>
+      <SnowAmbient weak={false} preview />
+    </LoadingIntro>}
     {enabled && playing && policy.scene && !reduced && !hidden && !busy &&
       <SnowGlobe key={sequence} onImpact={commit} onFinish={() => { commit(); setPhase('done'); }} />}
     {canDecorate && policy.snow && config.snow && (!policy.scene || active) && !reduced && <SnowAmbient weak={weak} page={path} />}

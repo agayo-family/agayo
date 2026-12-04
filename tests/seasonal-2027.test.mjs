@@ -1,12 +1,36 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { loadTs, loadTsx } from './load-ts.mjs';
 import { fixture, actor } from './database-fixture.mjs';
 import { configureBuild } from '../scripts/agayo-preview-environment.cjs';
 
 const { routePolicy, createSession } = await loadTs('../lib/seasonal/policy.ts');
 const { afterNewYear, seasonConfig, seasonEnabled, nextSeasonBoundary } = await loadTs('../lib/seasonal/config.ts');
+
+test('the first streaming frame uses the seasonal artwork when the campaign is active', async () => {
+  const { default: LoadingArtwork } = await loadTsx('../components/seasonal/LoadingArtwork.tsx');
+  const { default: LoadingArt } = await loadTsx('../components/LoadingArt.tsx');
+  const renderLoading = async (enabled, intro) => {
+    const { default: Loading } = await loadTsx('../app/(landing)/loading.tsx', {
+      '@/components/seasonal/LoadingArtwork': LoadingArtwork,
+      '@/components/LoadingArt': LoadingArt,
+      '@/components/SiteHeader': () => null,
+      '@/lib/seasonal/config': { seasonConfig: { intro }, seasonEnabled: () => enabled },
+    });
+    return renderToStaticMarkup(createElement(Loading));
+  };
+  const seasonal = await renderLoading(true, true);
+  assert.match(seasonal, /data-season-loading="true"/);
+  assert.match(seasonal, /Loading<span>\.\.\.<\/span>/);
+  assert.doesNotMatch(seasonal, /agayo-loading-orbit/);
+  const noIntro = await renderLoading(true, false);
+  assert.match(noIntro, /role="status">Загружаем страницу AGAYO/);
+  assert.doesNotMatch(noIntro, /s27-intro-title|agayo-loading-orbit/);
+  assert.match(await renderLoading(false, false), /agayo-loading-orbit/);
+});
 
 test('route policy permits the scene on home/gallery and verifies server-backed detail routes', () => {
   for (const path of ['/', '/gallery']) {

@@ -107,6 +107,17 @@
 @keyframes s27-peek { 0%,100% { transform:translateX(var(--s27-slide)); } 10%,87% { transform:translateX(0); } }
 @keyframes s27-speech { 0%,6%,92%,100% { opacity:0; } 11%,87% { opacity:1; } }
 
+:is(.s27-intro,.s27-loading-page) {
+  color:#edf5fb;
+  background:radial-gradient(ellipse at 50% 85%, #192d43, #0c1420 38%, #080b12 76%);
+}
+.s27-loading-page {
+  position:relative;
+  display:grid;
+  place-items:center;
+  min-height:100vh;
+  min-height:100dvh;
+}
 .s27-intro {
   position:fixed;
   inset:0;
@@ -118,8 +129,6 @@
   padding:0;
   border:0;
   overflow:hidden;
-  color:#edf5fb;
-  background:radial-gradient(ellipse at 50% 85%, #192d43, #0c1420 38%, #080b12 76%);
   transition:opacity .28s ease;
 }
 .s27-intro[open] { display:grid; place-items:center; }
@@ -143,7 +152,6 @@
   position:relative;
   width:min(77%,420px);
   text-align:center;
-  animation:s27-intro-in .5s ease both;
 }
 .s27-intro-eyebrow { color:#9aafc3; margin:0 0 20px; font-size:10px; letter-spacing:.45em; }
 .s27-intro-title {
@@ -196,7 +204,6 @@
   font-size:10px;
   letter-spacing:.33em;
 }
-@keyframes s27-intro-in { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:none; } }
 @keyframes s27-intro-pixels {
   0% { opacity:0; transform:translateY(12px) scale(1.2); }
   37% { opacity:.8; }
