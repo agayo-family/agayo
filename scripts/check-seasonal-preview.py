@@ -140,7 +140,11 @@ def scene(browser):
         poster = page.locator('.landing-hero-backdrop img')
         poster.wait_for()
         before = (poster.bounding_box(), poster.get_attribute('src'), page.locator('#landing-title').bounding_box())
-        assert poster.evaluate("image => getComputedStyle(image).objectFit") == 'contain'
+        assert poster.evaluate("image => getComputedStyle(image).objectFit") == 'cover'
+        assert page.locator('.landing-hero-backdrop').bounding_box() == page.locator('.landing-hero').bounding_box()
+        telegram = page.get_by_role('link', name='AGAYO в Telegram')
+        expect(telegram).to_be_visible()
+        expect(telegram).to_have_attribute('href', 'https://t.me/aga_yo')
         assert not page.locator('.landing-actions').is_visible()
         screenshot(page, '01_home_before')
         canvas = page.locator('.s27-scene')
@@ -159,6 +163,7 @@ def scene(browser):
         canvas.wait_for(state='detached')
         expect(page.get_by_text(phrase, exact=False)).to_be_visible()
         assert before == (poster.bounding_box(), poster.get_attribute('src'), page.locator('#landing-title').bounding_box())
+        expect(telegram).to_be_visible()
         assert not page.locator('.landing-actions').is_visible()
         screenshot(page, '06_home_after')
         frames = save_video()

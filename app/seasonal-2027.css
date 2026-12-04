@@ -243,7 +243,8 @@
 .admin-seasonal-sample small {color:#b7d8ea;}
 @media (prefers-reduced-motion:reduce) {
   .s27-scene,.s27-snow,.s27-discovery { display:none; }
-  [data-season-campaign] .landing-hero::after { transition:none; }
+  [data-season-campaign] .landing-hero-backdrop::before,
+  [data-season-campaign] .landing-hero-backdrop::after { transition:none; }
   [data-season="frozen"] * { scroll-behavior:auto!important; }
 }
 @media print {.s27-scene,.s27-snow,.s27-discovery,.s27-footer-experience,.s27-intro{display:none!important;}[data-season="frozen"] .digital-ticket {box-shadow:none;print-color-adjust:exact;} [data-season="frozen"] .live-ticket-qr {break-inside:avoid;} }

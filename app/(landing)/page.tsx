@@ -63,8 +63,9 @@ export default async function Home() {
             <Link className="button-link button-link-accent" href={agendaHref}>Афиша и билеты <span aria-hidden="true">↗</span></Link>
             <Link className="landing-secondary-link" href="/gallery">Как это было <span aria-hidden="true">↗</span></Link>
           </div>
+          <a className="button-link landing-action landing-telegram-link" href="https://t.me/aga_yo">AGAYO в Telegram <span className="landing-action-arrow" aria-hidden="true">↗</span></a>
         </div>
-        {cover && <div className="landing-hero-backdrop"><Image src={cover} alt={`Афиша ближайшего мероприятия: ${nearest.title}`} fill priority sizes={campaign ? "(max-width: 720px) 90vw, 42vw" : "100vw"} className="landing-poster-image" /></div>}
+        {cover && <div className="landing-hero-backdrop"><Image src={cover} alt={`Афиша ближайшего мероприятия: ${nearest.title}`} fill priority sizes="100vw" className="landing-poster-image" /></div>}
         <div className="landing-hero-foot"><span>ПРОЖИВИ ЭТОТ ВЕЧЕР</span><Link href={agendaHref} aria-label="Перейти к афише">↓</Link><span>ЙОШКАР-ОЛА</span></div>
       </section>
 

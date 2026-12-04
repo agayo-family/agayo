@@ -158,43 +158,50 @@
 .agenda-nearest-note { margin:24px 0 0; }
 @media(max-width:600px) { .landing-hero { padding:125px 18px 90px; }.landing-hero h1 { font-size:clamp(34px,9.5vw,56px);line-height:1.08; }.landing-hero-backdrop img { object-position:center; }.landing-hero-backdrop::after { background:linear-gradient(0deg,#0b0b0c,#180911ba 42%,#17090c80); }.landing-agenda-card h3 { font-size:30px; } }
 
-/* The campaign keeps the same grid and image in both of its visual states. */
+/* Keep the poster behind the same content in both campaign states. */
 [data-season-campaign] .landing-hero {
-  display:grid;
-  grid-template-columns:minmax(0, 1.35fr) minmax(0, 1fr);
-  align-content:center;
-  gap:clamp(24px, 5vw, 82px);
+  flex-direction:row;
+  justify-content:flex-start;
   padding-block:125px 74px;
 }
-[data-season-campaign] .landing-hero-copy { grid-area:1 / 1; min-width:0; }
+[data-season-campaign] .landing-hero-copy { width:100%; min-width:0; }
 [data-season-campaign] .landing-hero h1 { font-size:clamp(36px, 4.65vw, 96px); }
 [data-season-campaign] .landing-actions { display:none; }
-[data-season-campaign] .landing-hero-backdrop {
-  position:relative;
-  inset:auto;
-  z-index:0;
-  grid-area:1 / 2;
-  min-width:0;
-  height:clamp(300px, calc(100svh - 205px), 680px);
+[data-season-campaign] .landing-hero-backdrop img {
+  object-position:center;
+  transform:translateX(min(2vw, 32px)) scale(1.045);
 }
-[data-season-campaign] .landing-hero-backdrop img { object-fit:contain; object-position:center; }
-[data-season-campaign] .landing-hero-backdrop::after { content:none; }
-[data-season-campaign] .landing-hero::before {
-  background:radial-gradient(ellipse at 82% 43%, #331625, transparent 62%);
+[data-season-campaign] .landing-hero-backdrop::after {
+  background:linear-gradient(90deg, #10090df5, #180e15b8 45%, #160c181a 100%),
+    linear-gradient(0deg, #0b0b0c 0%, transparent 36%);
+  transition:opacity .65s ease;
 }
-[data-season-campaign] .landing-hero::after {
+[data-season-campaign] .landing-hero-backdrop::before {
   content:"";
   position:absolute;
-  z-index:-1;
+  z-index:1;
   inset:0;
-  background:radial-gradient(ellipse at 82% 43%, #17314b, transparent 62%), #090c14;
+  background:linear-gradient(90deg, #090c14f5, #101b2bb5 45%, #0b1c331a 100%),
+    linear-gradient(0deg, #090c14 0%, transparent 36%);
   opacity:0;
   transition:opacity .65s ease;
   pointer-events:none;
 }
-[data-season-campaign][data-season="frozen"] .landing-hero::after { opacity:1; }
+[data-season-campaign][data-season="frozen"] .landing-hero::before { background:var(--s27-bg); }
+[data-season-campaign][data-season="frozen"] .landing-hero-backdrop::before { opacity:1; }
+[data-season-campaign][data-season="frozen"] .landing-hero-backdrop::after { opacity:0; }
 [data-season-campaign] .landing-hero :is(.landing-live-dot, h1 span, .landing-kicker, .landing-hero-meta) {
   transition:color .65s ease, background-color .65s ease;
+}
+[data-season-campaign] .landing-agenda-grid.is-single .landing-agenda-card {
+  grid-template-columns:minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items:center;
+}
+[data-season-campaign] .landing-agenda-grid.is-single .landing-agenda-cover {
+  width:min(100%, 520px);
+  max-height:none;
+  aspect-ratio:3 / 4;
+  margin-inline:auto;
 }
 [data-season-campaign] .landing-agenda-cover { background:transparent; }
 [data-season-campaign] .landing-agenda-cover:hover img { transform:none; }
@@ -233,6 +240,7 @@
   background:var(--s27-button-hover, #9e1d32);
   border-color:transparent;
 }
+#main-content .landing-hero .button-link.landing-telegram-link { margin-top:24px; }
 [data-season-campaign] .landing-agenda-card .landing-action { margin-top:4px; }
 [data-season-campaign] .landing-action-arrow {
   position:relative;
@@ -266,10 +274,9 @@
   [data-season-campaign] .landing-hero h1 { font-size:clamp(29px, 4.75vw, 60px); }
 }
 @media (max-width:720px) {
-  [data-season-campaign] .landing-hero { grid-template-columns:minmax(0, 1fr); gap:24px; }
-  [data-season-campaign] .landing-hero-backdrop { grid-area:2 / 1; height:min(104vw, 470px); }
   [data-season-campaign] .landing-hero h1 { font-size:clamp(28px, 7.8vw, 57px); }
   [data-season-campaign] .landing-section-heading { align-items:flex-start; flex-direction:column; gap:18px; }
+  [data-season-campaign] .landing-agenda-grid.is-single .landing-agenda-card { grid-template-columns:minmax(0, 1fr); }
 }
 @media (max-width:600px) {
   [data-season-campaign] .landing-hero { padding-block:90px 70px; }
