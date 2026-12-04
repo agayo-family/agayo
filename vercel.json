@@ -5,5 +5,5 @@
       "staging-agayo-loading-2027": false
     }
   },
-  "buildCommand": "node scripts/build-agayo-preview.cjs"
+  "buildCommand": "node scripts/build-agayo.cjs"
 }

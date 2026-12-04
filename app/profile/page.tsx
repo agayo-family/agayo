@@ -71,7 +71,6 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
       <div className="profile-shell">
         <section className="profile-identity">
           <div className="profile-identity-copy">
-            <span className="s27-caption">Loading... 2027</span>
             <div className="section-label">03 / ПРОФИЛЬ</div>
             <p className="profile-kicker">ТВОЙ ЦИФРОВОЙ ПРОПУСК В AGAYO</p>
             <h1>AGAYO<br />ID</h1>

@@ -14,5 +14,5 @@ export default async function CheckoutPage({ params, searchParams }: { params: P
   const event = await getEventServer(slug);
   if (!event || event.status !== "published" || getEventCatalogBadge(event) !== "tickets" || event.tickets.filter((ticket) => !ticket.soldOut).length === 0) notFound();
   if (!event) return null;
-  return <main id="main-content" className="inner-page checkout-page" data-season-view="checkout" data-season={staticSeason(query)}><SiteHeader /><section className="checkout-shell"><span className="s27-caption">Loading... 2027</span><div className="section-label">ПОКУПКА / {event.title}</div><CheckoutExperience event={event} initialCategory={query.category} /></section></main>;
+  return <main id="main-content" className="inner-page checkout-page" data-season-view="checkout" data-season={staticSeason(query)}><SiteHeader /><section className="checkout-shell"><div className="section-label">ПОКУПКА / {event.title}</div><CheckoutExperience event={event} initialCategory={query.category} /></section></main>;
 }

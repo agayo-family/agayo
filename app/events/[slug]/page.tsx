@@ -12,7 +12,7 @@ import { getEventCatalogBadge } from "@/lib/events";
 import { getEventServer } from "@/lib/server/events";
 import { canAccessEvent, getCurrentAdminAccess, hasPermission } from "@/lib/server/admin";
 import { staticSeason } from '@/lib/seasonal/config';
-import { isSelectedSeasonalEvent } from '@/lib/server/seasonal-event';
+import { isSelectedSeasonalEvent, seasonalEventEditorEnabled } from '@/lib/server/seasonal-event';
 
 export const dynamic = "force-dynamic";
 
@@ -49,8 +49,8 @@ export default async function EventPage({ params, searchParams }: { params: Prom
   const soldOut = salesOpen && event.tickets.length > 0 && !hasAvailableTickets;
   const isNight = event.slug === "agayo-night";
   const halloween = isHalloweenEvent(event);
-  if (wantsSeasonalPreview && (!adminPreview || halloween || process.env.AGAYO_SEASON_EVENT_EDITOR !== '1')) notFound();
-  const selected = !halloween && Boolean(staticSeason(query)) && await isSelectedSeasonalEvent(event.id);
+  if (wantsSeasonalPreview && (!adminPreview || halloween || !seasonalEventEditorEnabled())) notFound();
+  const selected = !halloween && Boolean(staticSeason(query)) && await isSelectedSeasonalEvent(event);
   const seasonalPreview = wantsSeasonalPreview && adminPreview;
   const theme = event.ticketTheme ?? { primary: "#111111", secondary: "#4b0f19", accent: "#c21f39" };
   const eventStyle = { "--event-primary": theme.primary, "--event-secondary": theme.secondary, "--event-accent": theme.accent } as CSSProperties;
@@ -67,7 +67,6 @@ export default async function EventPage({ params, searchParams }: { params: Prom
         <div className="event-v2-hero-overlay" />
         {halloween && <HalloweenArt />}
         <div className="event-v2-hero-content">
-          <span className="s27-caption">Loading... 2027</span>
           <div className="event-v2-kicker">{event.dateLabel} · {event.city.toUpperCase()} · {event.ageLabel}</div>
           <h1>{event.title}</h1>
           <div className="event-v2-hero-bottom"><p>{event.timeLabel} · {event.alcoholFree ? "Alcohol Free" : ""}</p><Link href="#event-info" className="circle-link" aria-label="К информации">↓</Link></div>

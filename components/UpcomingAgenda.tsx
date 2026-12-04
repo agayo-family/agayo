@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { formatPrice, getEventCatalogBadge, type AgayoEvent } from '@/lib/events';
 import { eventPalette, isHalloweenEvent } from '@/lib/event-presentation';
+import SeasonalCopy from './seasonal/SeasonalCopy';
 type AgendaEvent = Pick<AgayoEvent, 'slug' | 'title' | 'startsAt' | 'endsAt' | 'dateLabel' | 'timeLabel' | 'ageLabel' | 'venue' | 'city' | 'posterImage' | 'heroImage' | 'salesState' | 'ticketTheme'> & { tickets: { price: number }[] };
 export default function UpcomingAgenda({ events }: { events: AgendaEvent[] }) {
   const [index, setIndex] = useState(0);
@@ -13,7 +14,10 @@ export default function UpcomingAgenda({ events }: { events: AgendaEvent[] }) {
   const theme = eventPalette(active.ticketTheme);
   return <section id="upcoming-events" className="landing-agenda section-pad" aria-labelledby="landing-agenda-title" style={{ '--agenda-primary': theme.primary, '--agenda-secondary': theme.secondary, '--agenda-accent': theme.accent } as CSSProperties}>
     <div className="section-label">02 / АФИША</div>
-    <div className="landing-section-heading"><h2 id="landing-agenda-title">ТВОЙ<br />СЛЕДУЮЩИЙ ВЕЧЕР.</h2><Link className="text-link landing-action" href="/events">Вся афиша и архив<span className="landing-action-arrow" aria-hidden="true">↗</span></Link></div>
+    <div className="landing-section-heading">
+      <h2 id="landing-agenda-title"><SeasonalCopy winter={<>ПОСЛЕДНИЙ<br />ВЕЧЕР ГОДА.</>} january={<>ТВОЙ<br />СЛЕДУЮЩИЙ ВЕЧЕР.</>}>ТВОЙ<br />СЛЕДУЮЩИЙ ВЕЧЕР.</SeasonalCopy></h2>
+      <Link className="text-link landing-action" href="/events">Вся афиша и архив<span className="landing-action-arrow" aria-hidden="true">↗</span></Link>
+    </div>
     {events.length > 1 && <div className="agenda-controls"><span aria-live="polite">{currentIndex + 1} / {events.length} · {active.dateLabel}</span><div><button type="button" aria-label="Предыдущее мероприятие" disabled={currentIndex === 0} onClick={() => setIndex(currentIndex - 1)}>←</button><button type="button" aria-label="Следующее мероприятие" disabled={currentIndex >= events.length - 1} onClick={() => setIndex(currentIndex + 1)}>→</button></div></div>}
     <div className="landing-agenda-grid is-single">{events.map((event, position) => {
       const href = `/events/${encodeURIComponent(event.slug)}`;

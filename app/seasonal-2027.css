@@ -203,8 +203,6 @@
   100% { opacity:0; transform:translateY(0) scale(.73); }
 }
 [data-season="frozen"].event-page-v2 .event-v2-intro {background:var(--s27-surface);color:var(--s27-text);border-color:var(--s27-border);}
-.s27-caption {display:none;}
-[data-season="frozen"] .s27-caption {display:inline-block;margin:0 0 18px;color:var(--s27-accent);border-bottom:1px solid var(--s27-border);padding:0 0 7px;letter-spacing:.14em;font-size:12px;font-weight:650;}
 [data-season="frozen"] .section-label {color:var(--s27-muted)!important;}
 [data-season="frozen"] :is(.landing-photos,.landing-empty,.footer,.profile-shell,.checkout-shell,.ticket-page-shell) {border-color:var(--s27-border);}
 [data-season="frozen"] .site-header .brand-logo-mark,
@@ -226,6 +224,33 @@
 }
 [data-season="frozen"] :is(.checkout-progress,.checkout-success-order,.checkout-summary-lines div,.profile-history-section,.profile-settings-list,.profile-setting-row,.digital-ticket-topline) {border-color:var(--s27-border);}
 [data-season="frozen"] :is(.checkout-promo-input button,.checkout-quantity button,.checkout-progress,.profile-setting-row,.profile-telegram) {background-color:#0e1826;color:var(--s27-text);}
+[data-season="frozen"] .profile-loyalty-section { color:var(--s27-text); }
+[data-season="frozen"] :is(.profile-current-level,.profile-settings-list .profile-setting-row b) {
+  color:var(--s27-accent);
+}
+[data-season="frozen"] :is(.loyalty-track,.loyalty-step) { border-color:#3a526a; }
+[data-season="frozen"] :is(.loyalty-step,.loyalty-perks span,.profile-telegram-heading>span,.profile-telegram>p) {
+  color:var(--s27-muted);
+}
+[data-season="frozen"] .loyalty-step.is-current {
+  background:var(--s27-accent);
+  color:var(--s27-ink);
+}
+[data-season="frozen"] .profile-settings-list :is(.profile-setting-row,.profile-telegram) {
+  padding-inline:clamp(16px, 2.2vw, 36px);
+}
+[data-season="frozen"] .profile-settings-list .profile-logout:not(:disabled) {
+  opacity:1;
+  cursor:pointer;
+}
+[data-season="frozen"] .profile-settings-list :is(a,button).profile-setting-row:hover:not(:disabled) {
+  background:var(--s27-surface);
+}
+[data-season="frozen"] .profile-settings-list :is(.profile-telegram button,.profile-telegram-connect) {
+  background:var(--s27-surface);
+  border-color:var(--s27-border);
+  color:var(--s27-text);
+}
 [data-season="frozen"] :is(.checkout-promo-field .is-error,.profile-error) {color:#ffd4d8!important;}
 [data-season="frozen"] :is(.checkout-promo-field .is-success,.profile-success) {color:#d3f3e4!important;}
 [data-season="frozen"] :is(.checkout-ticket-option,.checkout-pay-button):disabled {opacity:1;border-color:var(--s27-border)!important;background:#202c3d!important;color:#bdd5e5!important;}

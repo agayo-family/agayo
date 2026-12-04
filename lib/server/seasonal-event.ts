@@ -2,6 +2,7 @@ import type { Sql, TransactionSql } from 'postgres';
 import { AdminAccessError, hasPermission, type AdminAccess } from './admin';
 import { db } from './db';
 import { isHalloweenEvent } from '../event-presentation';
+import type { AgayoEvent } from '../events';
 import { seasonEnabled } from '../seasonal/config';
 import type { SeasonalSelection, SeasonalSelectionChange } from '../seasonal/selection';
 
@@ -11,8 +12,12 @@ function hasSeasonalAccess(access: AdminAccess) {
   return (access.role === 'owner' || access.allEvents) && hasPermission(access, 'manage_events');
 }
 
+export function seasonalEventEditorEnabled() {
+  return process.env.VERCEL_ENV !== 'production' && process.env.AGAYO_SEASON_EVENT_EDITOR === '1';
+}
+
 export async function readSeasonalSelection(sql: SelectionDb, access: AdminAccess): Promise<SeasonalSelection | null> {
-  if (process.env.AGAYO_SEASON_EVENT_EDITOR !== '1' || !hasSeasonalAccess(access)) return null;
+  if (!seasonalEventEditorEnabled() || !hasSeasonalAccess(access)) return null;
   try {
     const [row] = await sql`SELECT s.version, s.event_id, e.title FROM public.seasonal_event_selection s
       LEFT JOIN public.events e ON e.id=s.event_id WHERE s.singleton=true`;
@@ -34,7 +39,7 @@ export function parseSeasonalChange(request: Request, input: unknown, actor: Adm
   if (request.headers.get('origin') !== expected.origin || request.headers.get('sec-fetch-site') === 'cross-site') {
     throw new AdminAccessError('Недопустимый источник запроса', 403);
   }
-  if (process.env.AGAYO_SEASON_EVENT_EDITOR !== '1') throw new AdminAccessError('Сезонный выбор пока недоступен.', 409);
+  if (!seasonalEventEditorEnabled()) throw new AdminAccessError('Сезонный выбор пока недоступен.', 409);
   const change = input as Partial<SeasonalSelectionChange> | null;
   if (!change || typeof change.enabled !== 'boolean' || typeof change.replace !== 'boolean'
     || typeof change.expectedVersion !== 'number' || !Number.isSafeInteger(change.expectedVersion) || change.expectedVersion < 1
@@ -73,12 +78,15 @@ export async function applySeasonalSelection(tx: TransactionSql, eventId: string
     ${JSON.stringify({ previousEventId: previous, eventId: next })}::text::jsonb)`;
 }
 
-export async function isSelectedSeasonalEvent(eventId?: string) {
-  if (!eventId || !process.env.DATABASE_URL || !seasonEnabled()) return false;
+export async function isSelectedSeasonalEvent(event: Pick<AgayoEvent, 'id' | 'slug' | 'status'>) {
+  if (!seasonEnabled() || event.status !== 'published') return false;
+  // The live campaign targets the existing event; only the isolated Preview uses the editor.
+  if (process.env.VERCEL_ENV === 'production') return event.slug === 'loading-2027';
+  if (!event.id || !process.env.DATABASE_URL) return false;
   try {
     const [row] = await db()`SELECT 1 FROM public.seasonal_event_selection s
       JOIN public.events e ON e.id=s.event_id
-      WHERE s.singleton=true AND s.event_id=${eventId} AND e.status='published'
+      WHERE s.singleton=true AND s.event_id=${event.id} AND e.status='published'
         AND (to_jsonb(e)->>'deleted_at') IS NULL`;
     return Boolean(row);
   } catch {

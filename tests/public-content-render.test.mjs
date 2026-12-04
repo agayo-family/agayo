@@ -6,7 +6,10 @@ import { loadTs, loadTsx } from './load-ts.mjs';
 const events = await loadTs('../lib/events.ts');
 const { defaultAboutContent } = await loadTs('../lib/about-content.ts');
 const presentation = await loadTs('../lib/event-presentation.ts');
-const { default: UpcomingAgenda } = await loadTsx('../components/UpcomingAgenda.tsx', { '@/lib/events': events, '@/lib/event-presentation': presentation });
+const { default: SeasonalCopy } = await loadTsx('../components/seasonal/SeasonalCopy.tsx');
+const { default: UpcomingAgenda } = await loadTsx('../components/UpcomingAgenda.tsx', {
+  '@/lib/events': events, '@/lib/event-presentation': presentation, './seasonal/SeasonalCopy': SeasonalCopy,
+});
 const { default: AboutContentView } = await loadTsx('../components/AboutContentView.tsx');
 const event = (slug, day, salesState = 'open') => ({ ...events.events[0], slug, title: `Встреча ${slug}`, startsAt: `2080-11-${day}T18:00:00+03:00`, dateLabel: `${day}.11.80`, salesState });
 

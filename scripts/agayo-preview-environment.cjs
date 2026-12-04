@@ -43,4 +43,23 @@ function configurePreview(env = process.env) {
   env.AGAYO_PREVIEW_INITIALIZED = '1';
 }
 
-module.exports = { configurePreview, disposableOwner };
+function configureBuild(env = process.env) {
+  if (env.VERCEL_ENV === 'preview') return configurePreview(env);
+
+  if (env.VERCEL !== '1' || env.VERCEL_ENV !== 'production'
+    || !['agayo.ru', 'www.agayo.ru'].includes(env.VERCEL_PROJECT_PRODUCTION_URL)
+    || env.AGAYO_PREVIEW_INITIALIZED === '1') {
+    throw new Error('Production builds are restricted to the existing AGAYO project.');
+  }
+  let database;
+  try { database = new URL(env.DATABASE_URL); } catch { /* Do not disclose connection details. */ }
+  if (!database?.hostname || !['postgres:', 'postgresql:'].includes(database.protocol)
+    || database.hostname.replace('-pooler.', '.') === env.AGAYO_PREVIEW_DB_HOST?.replace('-pooler.', '.')) {
+    throw new Error('Production must keep its own AGAYO database.');
+  }
+
+  env.NEXT_PUBLIC_AGAYO_SEASON ??= '1';
+  env.NEXT_PUBLIC_AGAYO_SEASON_TEST_CONTROLS = '0';
+}
+
+module.exports = { configureBuild, configurePreview, disposableOwner };

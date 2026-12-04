@@ -51,7 +51,10 @@ test('home preview rejects image sources that would fail Next image rendering an
 
 const link = ({ children, prefetch: _prefetch, ...props }) => createElement('a', props, children);
 const image = ({ fill: _fill, priority: _priority, ...props }) => createElement('img', props);
-const { default: HomePhotos } = await loadTsx('../components/HomePhotos.tsx', { 'next/image': image, 'next/link': link });
+const { default: SeasonalCopy } = await loadTsx('../components/seasonal/SeasonalCopy.tsx');
+const { default: HomePhotos } = await loadTsx('../components/HomePhotos.tsx', {
+  'next/image': image, 'next/link': link, '@/components/seasonal/SeasonalCopy': SeasonalCopy,
+});
 const loadHome = getHomePhotos => loadTsx('../app/(landing)/page.tsx', {
   '@/components/seasonal/SeasonalCopy': SeasonalCopy,
   '@/lib/seasonal/config': { seasonEnabled: () => false },
@@ -60,7 +63,6 @@ const loadHome = getHomePhotos => loadTsx('../app/(landing)/page.tsx', {
   '@/components/HomePhotos': HomePhotos, '@/lib/events': { partitionEvents: () => ({ upcoming: [] }) },
   '@/lib/server/public-content': { getPublicCatalog: async () => [], getHomePhotos }, './landing.css': {},
 });
-const { default: SeasonalCopy } = await loadTsx('../components/seasonal/SeasonalCopy.tsx');
 
 test('home places accessible, lazy photo links after the agenda and keeps its empty state usable', async () => {
   const { default: Home } = await loadHome(async () => [photo('one', 'evening / 1'), { ...photo('two'), caption: 'Друзья на AGAYO' }]);

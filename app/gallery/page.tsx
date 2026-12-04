@@ -21,9 +21,9 @@ export default async function GalleryPage() {
       <div className="inner-wrap gallery-wrap-v2">
         <section className="gallery-hero-v2">
           <div className="section-label">02 / ГАЛЕРЕЯ</div>
-          <h1 className="inner-title"><SeasonalCopy winter={<>ЭТИ МОМЕНТЫ<br />С НАМИ</>}>МЫ ЭТО<br />ПОМНИМ</SeasonalCopy></h1>
+          <h1 className="inner-title"><SeasonalCopy winter={<>2026 ОСТАЁТСЯ<br />В КАДРЕ</>}>МЫ ЭТО<br />ПОМНИМ</SeasonalCopy></h1>
           <div className="gallery-hero-copy">
-            <p><SeasonalCopy winter="Это были настоящие встречи. Возвращайся к людям и моментам, которые хочется помнить.">Не просто фотографии. Архив вечеров, людей и моментов, которые остались с нами.</SeasonalCopy></p>
+            <p><SeasonalCopy winter="Сохрани вечер, в который хочется вернуться. 2027 уже загружается." january="Сохрани вечер, в который хочется вернуться. В 2027 уже началась новая глава.">Не просто фотографии. Архив вечеров, людей и моментов, которые остались с нами.</SeasonalCopy></p>
             <span>НАЙДИ СВОЙ ВЕЧЕР ↓</span>
           </div>
         </section>

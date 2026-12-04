@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { loadTs, loadTsx } from './load-ts.mjs';
 import { fixture, actor } from './database-fixture.mjs';
+import { configureBuild } from '../scripts/agayo-preview-environment.cjs';
 
 const { routePolicy, createSession } = await loadTs('../lib/seasonal/policy.ts');
 const { afterNewYear, seasonConfig, seasonEnabled, nextSeasonBoundary } = await loadTs('../lib/seasonal/config.ts');
@@ -79,6 +80,46 @@ test('campaign boundaries use explicit offsets and a Moscow New Year cutoff', ()
   assert.equal(afterNewYear(midnight - 1), false);
   assert.equal(afterNewYear(midnight), true);
   assert.equal(nextSeasonBoundary(config, start), midnight);
+});
+
+test('the production build enables the campaign only on AGAYO and preserves its provider environment', () => {
+  const production = {
+    VERCEL: '1',
+    VERCEL_ENV: 'production',
+    VERCEL_PROJECT_PRODUCTION_URL: 'agayo.ru',
+    DATABASE_URL: 'postgres://fixture@production.example.test/agayo',
+    PAYMENTS_ENABLED: '1',
+    AUTH_SECRET: 'production-fixture',
+    NEXT_PUBLIC_AGAYO_SEASON_TEST_CONTROLS: '1',
+  };
+  const enabled = { ...production };
+  configureBuild(enabled);
+  assert.deepEqual(enabled, { ...production, NEXT_PUBLIC_AGAYO_SEASON: '1', NEXT_PUBLIC_AGAYO_SEASON_TEST_CONTROLS: '0' });
+  const rollback = { ...production, NEXT_PUBLIC_AGAYO_SEASON: '0' };
+  configureBuild(rollback);
+  assert.equal(rollback.NEXT_PUBLIC_AGAYO_SEASON, '0');
+  assert.throws(() => configureBuild({ ...production, VERCEL_PROJECT_PRODUCTION_URL: 'agayo-fam.vercel.app' }));
+  assert.throws(() => configureBuild({ ...production, AGAYO_PREVIEW_INITIALIZED: '1' }));
+  assert.throws(() => configureBuild({ ...production, AGAYO_PREVIEW_DB_HOST: 'production-pooler.example.test' }));
+});
+
+test('the production campaign selects Loading 2027 without reading or editing seasonal database settings', async t => {
+  const previous = process.env.VERCEL_ENV;
+  const editor = process.env.AGAYO_SEASON_EVENT_EDITOR;
+  process.env.VERCEL_ENV = 'production';
+  process.env.AGAYO_SEASON_EVENT_EDITOR = '1';
+  t.after(() => {
+    if (previous === undefined) delete process.env.VERCEL_ENV; else process.env.VERCEL_ENV = previous;
+    if (editor === undefined) delete process.env.AGAYO_SEASON_EVENT_EDITOR; else process.env.AGAYO_SEASON_EVENT_EDITOR = editor;
+  });
+  const { isSelectedSeasonalEvent, seasonalEventEditorEnabled } = await loadTsx('../lib/server/seasonal-event.ts', {
+    './admin': {}, './db': { db: () => { throw new Error('Production selection must not query its database'); } },
+    '../event-presentation': {}, '../seasonal/config': { seasonEnabled: () => true },
+  });
+  assert.equal(seasonalEventEditorEnabled(), false);
+  assert.equal(await isSelectedSeasonalEvent({ slug:'loading-2027', status:'published' }), true);
+  assert.equal(await isSelectedSeasonalEvent({ slug:'loading-2027', status:'draft' }), false);
+  assert.equal(await isSelectedSeasonalEvent({ slug:'regular-event', status:'published' }), false);
 });
 
 test('the PostgreSQL singleton refuses stale or unconfirmed selection and rolls back with the event', async t => {

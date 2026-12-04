@@ -128,7 +128,6 @@ export default function CheckoutStatus({ orderPublicId }: { orderPublicId?: stri
 
   return (
     <section className="checkout-success-shell">
-      <span className="s27-caption">Loading... 2027</span>
       <div className="section-label">ОПЛАТА / AGAYO</div>
       <span className="checkout-success-mark">{view.mark}</span>
       <h1>{view.title.split("\n").map((line, index) => <span key={`${line}-${index}`}>{index ? <br /> : null}{line}</span>)}</h1>

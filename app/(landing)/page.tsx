@@ -69,12 +69,27 @@ export default async function Home() {
         <div className="landing-hero-foot"><span>ПРОЖИВИ ЭТОТ ВЕЧЕР</span><Link href={agendaHref} aria-label="Перейти к афише">↓</Link><span>ЙОШКАР-ОЛА</span></div>
       </section>
 
-      <section className="landing-team section-pad" aria-labelledby="landing-team-title"><span className="section-label">{copy.teamLabel}</span><div><h2 id="landing-team-title"><SeasonalCopy winter="СОБЕРЁМСЯ ЕЩЁ РАЗ." january="УВИДИМСЯ В 2027.">МЫ — СВОИ.</SeasonalCopy></h2><p>Создаём вечера, которые сами хотели бы прожить. Познакомься с людьми, которые стоят за AGAYO.</p><Link className="text-link" href="/about">Познакомиться с командой <span aria-hidden="true">↗</span></Link></div></section>
+      <section className="landing-team section-pad" aria-labelledby="landing-team-title">
+        <span className="section-label">{copy.teamLabel}</span>
+        <div>
+          <h2 id="landing-team-title"><SeasonalCopy winter="СОБЕРЁМСЯ ЕЩЁ РАЗ." january="УВИДИМСЯ В 2027.">МЫ — СВОИ.</SeasonalCopy></h2>
+          <p><SeasonalCopy
+            winter="Собираемся вместе в последний раз в этом году. Увидимся и на следующем уровне."
+            january="Открываем новый год вместе. Увидимся на следующем уровне."
+          >Создаём вечера, которые сами хотели бы прожить. Познакомься с людьми, которые стоят за AGAYO.</SeasonalCopy></p>
+          <Link className="text-link" href="/about">Познакомиться с командой <span aria-hidden="true">↗</span></Link>
+        </div>
+      </section>
       <UpcomingAgenda events={upcoming.map(({ slug, title, startsAt, endsAt, dateLabel, timeLabel, ageLabel, venue, city, posterImage, heroImage, salesState, ticketTheme, tickets }) => ({ slug, title, startsAt, endsAt, dateLabel, timeLabel, ageLabel, venue, city, posterImage, heroImage, salesState, ticketTheme, tickets: tickets.map(({ price }) => ({ price })) }))} />
       {!upcoming.length && <section className="landing-empty section-pad"><div className="section-label">02 / АФИША</div><h2>НОВЫЙ ВЕЧЕР<br />ВПЕРЕДИ.</h2><p>Готовим следующую встречу. Анонс и билеты появятся здесь.</p><Link className="text-link" href="/events">Наши события <span aria-hidden="true">↗</span></Link></section>}
       <HomePhotos photos={photos} />
 
-      <section className="landing-final section-pad"><div className="section-label">ДО ВСТРЕЧИ</div><h2><SeasonalCopy winter={<>СЛЕДУЮЩАЯ ГЛАВА.<br />ВМЕСТЕ.</>}>УВИДИМСЯ<br />НА AGAYO.</SeasonalCopy></h2><p>Выбери вечер. Дальше встретимся вживую.</p><Link className="button-link button-link-accent landing-action landing-action-primary" href={agendaHref}>Выбрать событие <span className="landing-action-arrow" aria-hidden="true">↗</span></Link></section>
+      <section className="landing-final section-pad">
+        <div className="section-label">ДО ВСТРЕЧИ</div>
+        <h2><SeasonalCopy winter={<>УВИДИМСЯ<br />В 2027.</>}>УВИДИМСЯ<br />НА AGAYO.</SeasonalCopy></h2>
+        <p><SeasonalCopy winter="В следующую главу собираемся вместе.">Выбери вечер. Дальше встретимся вживую.</SeasonalCopy></p>
+        <Link className="button-link button-link-accent landing-action landing-action-primary" href={agendaHref}>Выбрать событие <span className="landing-action-arrow" aria-hidden="true">↗</span></Link>
+      </section>
       <footer className="footer"><div><div className="footer-brand">AGAYO<span className="brand-dot">.</span></div><p>Проживи так, чтобы вспомнить.</p><p>ИП Ергин Сергей Валентинович · ИНН 121524098311</p></div><div className="footer-links"><Link href="/events">Мероприятия</Link><Link href="/gallery">Галерея</Link><Link href="/about">О нас</Link><Link href="/profile" prefetch={false}>Профиль</Link><Link href="/legal">Правовая информация</Link></div><div className="footer-bottom"><span>{copy.footer}</span><span>© AGAYO 2023–{new Date().getFullYear()}</span></div></footer>
     </main>
   );
