@@ -21,19 +21,27 @@ export default function LoadingIntro({ finish, children }: { finish: () => void;
     element.showModal();
     document.body.style.overflow = 'hidden';
     releaseStartupIntro();
-    const start = performance.now();
+    let previous: number | null = null;
+    let elapsed = 0;
     let frame = 0;
+    const resetFrameClock = () => { previous = null; };
+    document.addEventListener('visibilitychange', resetFrameClock);
     performance.mark('s27-intro-start');
     const tick = (now: number) => {
-      const elapsed = now - start;
-      setProgress(Math.min(100, Math.floor(elapsed * 100 / 2260)));
-      if (elapsed >= 2660) setEnding(true);
+      if (!document.hidden) {
+        // A stalled first render or a background tab must not consume the intro.
+        if (previous !== null) elapsed += Math.min(now - previous, 100);
+        previous = now;
+        setProgress(Math.min(100, Math.floor(elapsed * 100 / 2260)));
+        if (elapsed >= 2660) setEnding(true);
+      }
       if (elapsed >= 2940) finish();
       else frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(frame);
+      document.removeEventListener('visibilitychange', resetFrameClock);
       element.close();
       document.body.style.overflow = previousOverflow;
     };

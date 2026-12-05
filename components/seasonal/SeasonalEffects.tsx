@@ -97,23 +97,21 @@ function CharacterPeek({ peek }: { peek: Peek }) {
     if (canvas.current) paintCharacter(canvas.current, peek.reply.character);
     const element = panel.current;
     if (!element) return;
-    const width = element.offsetWidth;
-    const height = element.offsetHeight;
+    delete element.dataset.ready;
     const obstacles = Array.from(document.querySelectorAll(
-      '#main-content a, #main-content button:not([disabled]), #main-content h1, .s27-replay',
+      '#main-content :is(a, button:not([disabled]), h1, input, select, textarea, .gallery-hero-copy), .s27-replay',
     ), node => node.getBoundingClientRect())
       .filter(rect => rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < innerHeight);
     const opposite = peek.side === 'left' ? 'right' : 'left';
 
     for (const side of [peek.side, opposite]) {
-      const left = side === 'left' ? 0 : document.documentElement.clientWidth - width;
-      for (const bottom of [peek.height, 66, peek.height + 85, peek.height + 146]) {
-        const top = innerHeight - bottom - height;
-        const overlaps = obstacles.some(rect => left < rect.right + 8 && left + width > rect.left - 8
-          && top < rect.bottom + 8 && top + height > rect.top - 8);
-        if (top < 76 || overlaps) continue;
-        element.dataset.side = side;
+      element.dataset.side = side;
+      for (const bottom of [peek.height, 66, 24, peek.height + 85, peek.height + 146]) {
         element.style.setProperty('--s27-peek-bottom', bottom + 'px');
+        const box = element.getBoundingClientRect();
+        const overlaps = obstacles.some(rect => box.left < rect.right + 8 && box.right > rect.left - 8
+          && box.top < rect.bottom + 8 && box.bottom > rect.top - 8);
+        if (box.top < 76 || overlaps) continue;
         element.dataset.ready = "true";
         return;
       }

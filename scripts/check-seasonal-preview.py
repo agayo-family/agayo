@@ -176,7 +176,11 @@ def scene(browser):
         shift = page.evaluate('window.shiftRecords')
         mascot = page.locator('.s27-discovery[data-ready]')
         expect(mascot).to_be_visible(timeout=7000)
-        discoveries = [mascot.locator('p').inner_text()]
+        reply = mascot.locator('p')
+        expect(reply).to_have_text(re.compile(r'\S+'))
+        expect(reply).to_have_css('animation-name', 'none')
+        expect(reply).to_have_css('-webkit-text-fill-color', 'rgb(23, 38, 53)')
+        discoveries = [reply.inner_text()]
         screenshot(page, '07_character')
         controls(page, characters=False)
         expect(page.locator('.s27-discovery')).to_have_count(0)
@@ -193,6 +197,38 @@ def scene(browser):
         return {'marks': marks, 'delay_ms': delay, 'video_frames': frames, 'replies': discoveries, 'layout_shifts': shift}
     finally:
         ctx.close()
+
+
+def cold_intro(browser):
+    with context(browser, width=390, is_mobile=True, has_touch=True) as ctx:
+        page = ctx.new_page()
+        page.add_init_script("""(() => {
+          const watch = new MutationObserver(() => {
+            const intro = document.querySelector('dialog.s27-intro[open]');
+            if (!intro) return;
+            watch.disconnect();
+            const ready = performance.now() + 1800;
+            while (performance.now() < ready) {} // Simulate a long task before the first frame.
+            requestAnimationFrame(() => { window.introFirstFrame = performance.now(); });
+            setTimeout(() => {
+              const main = document.querySelector('#main-content:not([data-season-loading])');
+              const streamed = main.cloneNode(false);
+              streamed.hidden = true;
+              main.before(streamed);
+            }, 120);
+          });
+          watch.observe(document, { subtree:true, childList:true, attributes:true, attributeFilter:['open'] });
+        })();""")
+        assert page.goto(candidate + '/', wait_until='commit').ok
+        intro = page.locator('dialog.s27-intro[open]')
+        expect(intro).to_be_visible(timeout=8000)
+        expect(intro.locator('.s27-intro-percent')).to_have_text('100%', timeout=5500)
+        expect(intro).to_have_count(0, timeout=3000)
+        elapsed = page.evaluate('performance.now() - window.introFirstFrame')
+        assert elapsed >= 2800, elapsed
+        assert page.evaluate("sessionStorage.getItem('agayo:loading-2027-v1:intro')") == '1'
+        assert page.evaluate("performance.getEntriesByName('s27-intro-start').length") == 1
+        return {'visible_ms':round(elapsed), 'complete':True}
 
 
 def payload(detail, decision=None, title=None):
@@ -497,7 +533,7 @@ with sync_playwright() as runtime:
     browser = runtime.chromium.launch(executable_path=args.chromium, args=['--no-sandbox','--disable-background-networking'])
     browser_name = {'browser':'Chromium','version':browser.version}
     (out / 'browser-environment.json').write_text(json.dumps(browser_name))
-    for name, callback in [('A08_admin',admin),('A01_A03_A04_A05_A06_A15_scene',scene),
+    for name, callback in [('cold_intro',cold_intro),('A08_admin',admin),('A01_A03_A04_A05_A06_A15_scene',scene),
                            ('A07_A09_A10_A11_A18_A19_direct',protected_routes),('A02_A10_A12_A16_A22_controls',interactions),
                            ('A13_checkout',checkout_contract),('A14_ticket',ticket_checks),('A24_responsive',responsive)]:
         check(name, lambda callback=callback: callback(browser))

@@ -112,15 +112,22 @@ export default function SeasonalExperience({ children }: { children: ReactNode }
 
   useLayoutEffect(() => {
     if (!enabled || !config.intro) releaseStartupIntro();
-    if (!ready || !enabled || !main || query === null) { setActive(false); setPhase('idle'); return; }
+    if (!ready || !enabled || query === null) { setActive(false); setPhase('idle'); return; }
+    if (!main) { setActive(false); return; }
     const view = routePolicy(path, query, main.dataset.seasonView, main.dataset.seasonSelected === 'true', main.dataset.seasonHalloween === 'true');
     const saved = store.current?.read('active') ?? false;
     setActive(view.immediate || view.scene && (saved || reduced || !config.globe));
-    const showIntro = !reduced && view.intro && config.intro
-      && !startupIntroHasExpired() && !store.current?.read('intro') && !isBusy();
-    if (!showIntro) releaseStartupIntro();
-    setPhase(showIntro ? 'intro' : 'waiting');
-  }, [path, query, main, enabled, ready, reduced, config.intro, config.globe, setPhase]);
+    const introAllowed = !reduced && view.intro && config.intro
+      && !startupIntroHasExpired() && !store.current?.read('intro');
+    const busyAtStart = introAllowed && isBusy();
+    if (!introAllowed || busyAtStart) releaseStartupIntro();
+    setScene(current => {
+      // A streamed replacement of the page can arrive while our own modal is open.
+      const playingIntro = current.key === key && current.phase === 'intro';
+      const phase = introAllowed && (!busyAtStart || playingIntro) ? 'intro' : 'waiting';
+      return current.key === key && current.phase === phase ? current : { key, phase };
+    });
+  }, [path, query, key, main, enabled, ready, reduced, config.intro, config.globe, setPhase]);
 
   const themed = enabled && (policy.immediate || policy.scene && active);
   useLayoutEffect(() => {
@@ -197,7 +204,7 @@ export default function SeasonalExperience({ children }: { children: ReactNode }
     {(config.enabled || fixtureControls) && <Suspense fallback={null}><RouteQuery onChange={setQuery} /></Suspense>}
     {!enabled && !seasonalSession.current && <EntryReveal />}
     {children}
-    {enabled && ready && phase === 'intro' && !reduced && !hidden && <LoadingIntro finish={finishIntro}>
+    {enabled && ready && config.intro && phase === 'intro' && !reduced && <LoadingIntro finish={finishIntro}>
       <SnowAmbient weak={false} preview />
     </LoadingIntro>}
     {enabled && playing && policy.scene && !reduced && !hidden && !busy &&
